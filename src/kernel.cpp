@@ -174,6 +174,11 @@ bool CheckProofOfStake(const CBlock& block, std::string& strError, const CBlockI
         strError = "unable to get stake prevout for coinstake";
         return false;
     }
+    // BID 3.0: minimum stake per input
+    if (stakePrevout.nValue < Params().GetConsensus().nMinStakeAmount) {
+        strError = strprintf("stake input %s below the minimum stake %s", FormatMoney(stakePrevout.nValue), FormatMoney(Params().GetConsensus().nMinStakeAmount));
+        return false;
+    }
     const CTransaction& tx = block.vtx[1];
     const CTxIn& txin = tx.vin[0];
     ScriptError serror;

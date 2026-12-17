@@ -225,7 +225,15 @@ bool GetOutput(const uint256& hash, unsigned int index, CValidationState& state,
 // ***TODO***
 double ConvertBitsToDouble(unsigned int nBits);
 int64_t GetMasternodePayment(int nHeight, int64_t blockValue);
-int64_t GetDevPayment(int nHeight, int64_t blockValue);
+int64_t GetBIDScheduledReward(int nHeight);
+int64_t GetBIDScheduledStakeReward(int nHeight);
+int64_t GetBIDIssuedThrough(int nHeight);
+/** Premine outputs of block 1 from the vesting table. False when the table is missing or does not add up. */
+bool GetPremineOutputs(std::vector<CTxOut>& vout);
+/** Height from which a coin may be spent: 0 unless it is a vested premine output (block 1 coinbase). */
+int GetVestingUnlockHeight(int nCoinHeight, bool fCoinBase, unsigned int n);
+/** Premine still locked at this height. */
+CAmount GetVestingLocked(int nHeight);
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader* pblock, bool fProofOfStake);
 
 bool ActivateBestChain(CValidationState& state, CBlock* pblock = NULL, bool fAlreadyChecked = false);
@@ -429,51 +437,45 @@ static const unsigned int REJECT_ALREADY_KNOWN = 0x101;
 /** Transaction conflicts with a transaction already known */
 static const unsigned int REJECT_CONFLICT = 0x102;
 
+/** BID 3.0: rewards and masternode collateral change every 50,000 blocks (phase 0..13). */
+static const int BID_PHASE_BLOCKS = 50000;
+static const int BID_LAST_PHASE = 13;
+/** After a collateral change, nodes with the old amount stay listed this many blocks (unpaid), then drop out. */
+static const int BID_MN_GRACE_BLOCKS = 50;
+/** Nodes with the next phase's collateral may register this many blocks before the change (paid only from it). 0 = off. */
+static const int BID_MN_PREREGISTER_BLOCKS = 0;
+
+inline int GetBIDPhase(int nHeight)
+{
+    if (nHeight <= 1) return 0;
+    return std::min((nHeight - 1) / BID_PHASE_BLOCKS, BID_LAST_PHASE);
+}
+
+/** Masternode collateral in whole BID: 10,000 + 5,000 per phase, final 75,000. */
 inline int64_t GetMNCollateral(int nHeight)
 {
-    int64_t nMNCollateral = 0;
+    return 10000 + 5000 * (int64_t)GetBIDPhase(nHeight);
+}
 
-    if (nHeight <= 20000) {
-        nMNCollateral = 1;
-    } else if (nHeight <= 30000) {
-        nMNCollateral = 10;
-    } else if (nHeight <= 40000) {
-        nMNCollateral = 20;
-    } else if (nHeight <= 60000) {
-        nMNCollateral = 50;
-    } else if (nHeight <= 100000) {
-        nMNCollateral = 250;
-    } else if (nHeight <= 125000) {
-        nMNCollateral = 400;
-    } else if (nHeight <= 150000) {
-        nMNCollateral = 900;
-    } else if (nHeight <= 175000) {
-        nMNCollateral = 1400;
-    } else if (nHeight <= 190000) {
-        nMNCollateral = 2800;
-    } else if (nHeight <= 215000) {
-        nMNCollateral = 5000; 
-    } else if (nHeight <= 240000) {
-        nMNCollateral = 10000;
-    } else if (nHeight <= 265000) {
-        nMNCollateral = 15000;
-    } else if (nHeight <= 290000) {
-        nMNCollateral = 20000;
-    } else if (nHeight <= 350000) {
-        nMNCollateral = 40000;
-    } else if (nHeight <= 400000) {
-        nMNCollateral = 60000;
-    } else if (nHeight <= 435000) {
-        nMNCollateral = 80000;
-    } else if (nHeight <= 460000) {
-        nMNCollateral = 500000;
-    } else if (nHeight <= 630000) {
-        nMNCollateral = 1000000;
-    } else {
-        nMNCollateral = 1500000;
-    }
+/** Smallest collateral (whole BID) still accepted at this height. */
+inline int64_t GetMNCollateralMin(int nHeight)
+{
+    return GetMNCollateral(std::max(1, nHeight - BID_MN_GRACE_BLOCKS));
+}
 
-    return nMNCollateral;
+/** Exactly the collateral that earns rewards at this height. */
+inline bool IsMNCollateralPayable(CAmount nValue, int nHeight)
+{
+    return nValue == GetMNCollateral(nHeight) * COIN;
+}
+
+/** Collateral a masternode may hold at this height (current amount, old amount during the grace blocks, next amount during pre-registration). */
+inline bool IsMNCollateralAccepted(CAmount nValue, int nHeight)
+{
+    if (IsMNCollateralPayable(nValue, nHeight)) return true;
+    if (nHeight - BID_MN_GRACE_BLOCKS >= 1 && nValue == GetMNCollateral(nHeight - BID_MN_GRACE_BLOCKS) * COIN) return true;
+    if (BID_MN_PREREGISTER_BLOCKS > 0 && nValue == GetMNCollateral(nHeight + BID_MN_PREREGISTER_BLOCKS) * COIN) return true;
+    return false;
 }
 
 #endif // BITCOIN_MAIN_H

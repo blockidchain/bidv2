@@ -1388,7 +1388,7 @@ CAmount CWalletTx::GetUnlockedCredit() const
         const CTxOut& txout = vout[i];
 
         if (pwallet->IsSpent(hashTx, i) || pwallet->IsLockedCoin(hashTx, i)) continue;
-        if (fMasterNode && vout[i].nValue == GetMNCollateral(chainActive.Height()) * COIN) continue; // do not count MN-like outputs
+        if (fMasterNode && IsMNCollateralAccepted(vout[i].nValue, chainActive.Height() + 1)) continue; // do not count MN-like outputs
 
         nCredit += pwallet->GetCredit(txout, ISMINE_SPENDABLE);
         if (!Params().GetConsensus().MoneyRange(nCredit))
@@ -1422,7 +1422,7 @@ CAmount CWalletTx::GetLockedCredit() const
         }
 
         // Add masternode collaterals which are handled like locked coins
-        else if (fMasterNode && vout[i].nValue == GetMNCollateral(chainActive.Height()) * COIN) {
+        else if (fMasterNode && IsMNCollateralAccepted(vout[i].nValue, chainActive.Height() + 1)) {
             nCredit += pwallet->GetCredit(txout, ISMINE_SPENDABLE);
         }
 
@@ -1497,7 +1497,7 @@ CAmount CWalletTx::GetLockedWatchOnlyCredit() const
         }
 
         // Add masternode collaterals which are handled likc locked coins
-        else if (fMasterNode && vout[i].nValue == GetMNCollateral(chainActive.Height()) * COIN) {
+        else if (fMasterNode && IsMNCollateralAccepted(vout[i].nValue, chainActive.Height() + 1)) {
             nCredit += pwallet->GetCredit(txout, ISMINE_WATCH_ONLY);
         }
 
@@ -1984,11 +1984,20 @@ bool CWallet::AvailableCoins(std::vector<COutput>* pCoins,      // --> populates
             // Check min depth requirement for stake inputs
             if (nCoinType == STAKEABLE_COINS && nDepth < Params().GetConsensus().nStakeMinDepth) continue;
 
+            // BID 3.0: block height of a coinbase, to find vested premine outputs
+            int nCoinHeight = 0;
+            if (pcoin->IsCoinBase()) {
+                BlockMap::iterator mi = mapBlockIndex.find(pcoin->hashBlock);
+                if (mi != mapBlockIndex.end() && mi->second) nCoinHeight = mi->second->nHeight;
+            }
+
             for (unsigned int i = 0; i < pcoin->vout.size(); i++) {
+                // vested premine is neither spendable nor stakeable before its unlock height
+                if (GetVestingUnlockHeight(nCoinHeight, pcoin->IsCoinBase(), i) > chainActive.Height() + 1) continue;
                 bool found = false;
                 if (nCoinType == ONLY_10000) {
-                    found = pcoin->vout[i].nValue == GetMNCollateral(chainActive.Height()) * COIN;
-                } else if (pcoin->vout[i].nValue == GetMNCollateral(chainActive.Height()) * COIN
+                    found = IsMNCollateralAccepted(pcoin->vout[i].nValue, chainActive.Height() + 1);
+                } else if (IsMNCollateralAccepted(pcoin->vout[i].nValue, chainActive.Height() + 1)
                     && chainActive.Height() > Params().GetConsensus().nCollateralMaturityEnforcementHeight
                     && nDepth < Params().GetConsensus().nCollateralMaturity) {
                     //LogPrintf("AvailableCoins locked MN reward: skip %d / %d / %d \n", nDepth, pcoin->vout[i].nValue, chainActive.Height());
@@ -1996,6 +2005,9 @@ bool CWallet::AvailableCoins(std::vector<COutput>* pCoins,      // --> populates
                 } else {
                     found = true;
                 }
+                // BID 3.0: each stake input must hold at least the minimum stake
+                if (found && nCoinType == STAKEABLE_COINS && pcoin->vout[i].nValue < Params().GetConsensus().nMinStakeAmount)
+                    found = false;
                 if (!found) continue;
 
                 if (IsSpent(wtxid, i)) continue;

@@ -136,6 +136,7 @@ public:
     CPubKey pubKeyMasternode1;
     int activeState;
     int64_t sigTime; //mnb message time
+    CAmount nCollateralValue = 0; // value of vin, filled by Check() (not serialized)
     int cacheInputAge;
     int cacheInputAgeBlock;
     bool unitTest;
@@ -179,6 +180,7 @@ public:
         swap(first.nLastDsq, second.nLastDsq);
         swap(first.nScanningErrorCount, second.nScanningErrorCount);
         swap(first.nLastScanningErrorBlockHeight, second.nLastScanningErrorBlockHeight);
+        swap(first.nCollateralValue, second.nCollateralValue);
     }
 
     CMasternode& operator=(CMasternode from)

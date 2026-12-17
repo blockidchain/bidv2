@@ -112,6 +112,7 @@ CMasternode::CMasternode(const CMasternode& other) :
     nScanningErrorCount = other.nScanningErrorCount;
     nLastScanningErrorBlockHeight = other.nLastScanningErrorBlockHeight;
     lastTimeChecked = 0;
+    nCollateralValue = other.nCollateralValue;
 }
 
 uint256 CMasternode::GetSignatureHash() const
@@ -225,7 +226,7 @@ void CMasternode::Check(bool forceCheck)
         CMutableTransaction tx = CMutableTransaction();
         CScript dummyScript;
         dummyScript << ToByteVector(pubKeyCollateralAddress) << OP_CHECKSIG;
-        CTxOut vout = CTxOut((GetMNCollateral(chainActive.Height()) - 0.01) * COIN, dummyScript);
+        CTxOut vout = CTxOut(GetMNCollateralMin(chainActive.Height() + 1) * COIN - CENT, dummyScript);
         tx.vin.push_back(vin);
         tx.vout.push_back(vout);
         {
@@ -233,6 +234,13 @@ void CMasternode::Check(bool forceCheck)
             if (!lockMain) return;
 
             if (!AcceptableInputs(mempool, state, CTransaction(tx), false, NULL)) {
+                activeState = MASTERNODE_VIN_SPENT;
+                return;
+            }
+            // BID 3.0: collateral must match the phase (old amount is kept only for the grace blocks)
+            const CCoins* coins = pcoinsTip->AccessCoins(vin.prevout.hash);
+            nCollateralValue = (coins && coins->IsAvailable(vin.prevout.n)) ? coins->vout[vin.prevout.n].nValue : 0;
+            if (!IsMNCollateralAccepted(nCollateralValue, chainActive.Height() + 1)) {
                 activeState = MASTERNODE_VIN_SPENT;
                 return;
             }
@@ -325,7 +333,7 @@ bool CMasternode::IsInputAssociatedWithPubkey() const
     uint256 hash;
     if(GetTransaction(vin.prevout.hash, txVin, hash, true)) {
         for (CTxOut out : txVin.vout) {
-            if (out.nValue == GetMNCollateral(chainActive.Height()) * COIN && out.scriptPubKey == payee) return true;
+            if (IsMNCollateralAccepted(out.nValue, chainActive.Height() + 1) && out.scriptPubKey == payee) return true;
         }
     }
 
@@ -611,7 +619,7 @@ bool CMasternodeBroadcast::CheckInputsAndAdd(int& nDoS)
     CMutableTransaction tx = CMutableTransaction();
     CScript dummyScript;
     dummyScript << ToByteVector(pubKeyCollateralAddress) << OP_CHECKSIG;
-    CTxOut vout = CTxOut((GetMNCollateral(chainActive.Height()) - 0.01) * COIN, dummyScript);
+    CTxOut vout = CTxOut(GetMNCollateralMin(chainActive.Height() + 1) * COIN - CENT, dummyScript);
     tx.vin.push_back(vin);
     tx.vout.push_back(vout);
 

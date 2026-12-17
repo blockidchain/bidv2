@@ -75,6 +75,13 @@ struct NetworkUpgrade {
 /**
  * Parameters that influence chain consensus.
  */
+/** BID 3.0 premine vesting: block 1 pays these outputs (in this order); each can only be spent from nUnlockHeight. */
+struct VestingOutput {
+    std::string address;
+    CAmount nAmount;
+    int nUnlockHeight;   // 0 = unlocked
+};
+
 struct Params {
     uint256 hashGenesisBlock;
     bool fPowAllowMinDifficultyBlocks;
@@ -91,12 +98,13 @@ struct Params {
     int nPoolMaxTransactions;
     int64_t nProposalEstablishmentTime;
     int nStakeMinAge;
+    CAmount nMinStakeAmount;    // smallest UTXO that may stake (per input)
+    std::vector<VestingOutput> vVesting; // premine split, must add up to the premine
     int nStakeMinDepth;
     int64_t nTargetTimespan;
     int64_t nTargetTimespanV2;
     int64_t nTargetSpacing;
     int nTimeSlotLength;
-    std::string devAddress;
     // collaterl lock
     int nCollateralMaturity;
     int nCollateralMaturityEnforcementHeight;

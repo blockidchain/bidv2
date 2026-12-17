@@ -360,6 +360,15 @@ CBlockTemplate* CreateNewBlock(const CScript& scriptPubKeyIn, CWallet* pwallet, 
                 txNew.vout[0].nValue = blockValue;
                 
             }
+            // BID 3.0: block 1 is the premine, paid exactly to the vesting table (fees are not added)
+            if (nHeight == 1) {
+                std::vector<CTxOut> premine;
+                if (!GetPremineOutputs(premine)) {
+                    LogPrintf("CreateNewBlock() : premine vesting table is missing or does not add up\n");
+                    return NULL;
+                }
+                txNew.vout = premine;
+            }
         }
 
         nLastBlockTx = nBlockTx;

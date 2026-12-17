@@ -53,29 +53,15 @@ QList<TransactionRecord> TransactionRecord::decomposeTransaction(const CWallet* 
                 sub.credit = nNet;
             }
         } else {
-            // Masternode reward
+            // Masternode reward (BID 3.0: the masternode output is the last one, there is no dev output)
             CTxDestination destMN;
-            int nIndexMN = wtx.vout.size() - 2;
+            int nIndexMN = wtx.vout.size() - 1;
             if (ExtractDestination(wtx.vout[nIndexMN].scriptPubKey, destMN) && IsMine(*wallet, destMN)) {
                 isminetype mine = wallet->IsMine(wtx.vout[nIndexMN]);
                 sub.involvesWatchAddress = mine & ISMINE_WATCH_ONLY;
                 sub.type = TransactionRecord::MNReward;
                 sub.address = EncodeDestination(destMN);
                 sub.credit = wtx.vout[nIndexMN].nValue;
-            }
-
-            // Dev reward
-            CTxDestination dest;
-            CTxDestination destDev = CBitcoinAddress(Params().GetConsensus().devAddress).Get();
-            int nIndexDev = wtx.vout.size() - 1;
-            if (ExtractDestination(wtx.vout[nIndexDev].scriptPubKey, dest) && IsMine(*wallet, dest)) {
-                if (dest == destDev) {
-                    isminetype mine = wallet->IsMine(wtx.vout[nIndexDev]);
-                    sub.involvesWatchAddress = mine & ISMINE_WATCH_ONLY;
-                    sub.type = TransactionRecord::Generated;
-                    sub.address = CBitcoinAddress(dest).ToString();
-                    sub.credit = wtx.vout[nIndexDev].nValue;
-                }
             }
         }
 

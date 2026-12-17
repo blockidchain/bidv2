@@ -473,7 +473,7 @@ void DashboardWidget::changeChartColors()
     } else {
         gridY = QColor(" #40ffffff"); 
         axisY->setGridLineColor(gridY);
-        gridLineColorX = QColor(15,11,22);
+        gridLineColorX = QColor(5,12,28);   // electric blue theme background
         linePenColorY =  gridLineColorX;
         backgroundColor = linePenColorY;
     }
@@ -658,7 +658,7 @@ void DashboardWidget::onChartRefreshed()
     }
     // init sets
     set0 = new QBarSet(CURRENCY_UNIT.c_str());
-    set0->setColor(QColor(69,79,131));
+    set0->setColor(QColor(10,92,255));   // electric blue
 
     if (!series) {
         series = new QBarSeries();

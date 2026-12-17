@@ -150,6 +150,47 @@ UniValue blockToJSON(const CBlock& block, const CBlockIndex* blockindex, bool tx
     return result;
 }
 
+UniValue getsupplyinfo(const UniValue& params, bool fHelp)
+{
+    if (fHelp || params.size() != 0)
+        throw std::runtime_error(
+            "getsupplyinfo\n"
+            "\nBID supply for explorers and CoinMarketCap / CoinGecko.\n"
+            "\nResult:\n"
+            "{\n"
+            "  \"height\": n,              (numeric) current block height\n"
+            "  \"maxsupply\": x.xxx,       (numeric) lifetime issuance cap\n"
+            "  \"totalsupply\": x.xxx,     (numeric) coins issued so far (premine + block rewards)\n"
+            "  \"lockedvesting\": x.xxx,   (numeric) premine still locked by vesting\n"
+            "  \"circulatingsupply\": x.xxx, (numeric) totalsupply - lockedvesting\n"
+            "  \"vesting\": [ {\"address\", \"amount\", \"unlockheight\", \"locked\"} ]\n"
+            "}\n"
+            "\nExamples:\n" +
+            HelpExampleCli("getsupplyinfo", "") + HelpExampleRpc("getsupplyinfo", ""));
+
+    LOCK(cs_main);
+    const int nHeight = chainActive.Height();
+    const CAmount total = GetBIDIssuedThrough(nHeight);
+    const CAmount locked = GetVestingLocked(nHeight);
+    UniValue ret(UniValue::VOBJ);
+    ret.push_back(Pair("height", nHeight));
+    ret.push_back(Pair("maxsupply", ValueFromAmount(Params().GetConsensus().nMaxMoneyOut)));
+    ret.push_back(Pair("totalsupply", ValueFromAmount(total)));
+    ret.push_back(Pair("lockedvesting", ValueFromAmount(locked)));
+    ret.push_back(Pair("circulatingsupply", ValueFromAmount(total - locked)));
+    UniValue vesting(UniValue::VARR);
+    for (const Consensus::VestingOutput& v : Params().GetConsensus().vVesting) {
+        UniValue o(UniValue::VOBJ);
+        o.push_back(Pair("address", v.address));
+        o.push_back(Pair("amount", ValueFromAmount(v.nAmount)));
+        o.push_back(Pair("unlockheight", v.nUnlockHeight));
+        o.push_back(Pair("locked", v.nUnlockHeight > nHeight));
+        vesting.push_back(o);
+    }
+    ret.push_back(Pair("vesting", vesting));
+    return ret;
+}
+
 UniValue getblockcount(const UniValue& params, bool fHelp)
 {
     if (fHelp || params.size() != 0)

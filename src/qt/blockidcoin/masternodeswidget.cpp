@@ -21,6 +21,7 @@
 #include "masternodeman.h"
 #include "sync.h"
 #include "wallet/wallet.h"
+#include "main.h"
 #include "askpassphrasedialog.h"
 #include "util.h"
 #include "qt/blockidcoin/optionbutton.h"
@@ -133,6 +134,21 @@ MasterNodesWidget::MasterNodesWidget(blockidcoinGUI *parent) :
 
 void MasterNodesWidget::showEvent(QShowEvent *event)
 {
+    // BID 3.0: show the collateral of the current phase and the next change
+    {
+        static QString baseSubtitle;
+        if (baseSubtitle.isNull()) baseSubtitle = ui->labelSubtitle1->text();
+        const int h = chainActive.Height() + 1;
+        const int phase = GetBIDPhase(h);
+        QString info = tr("Collateral now: %1 BID.").arg(QLocale().toString((qlonglong)GetMNCollateral(h)));
+        if (phase < BID_LAST_PHASE) {
+            const int next = (phase + 1) * BID_PHASE_BLOCKS + 1;
+            info += " " + tr("From block %1: %2 BID. Nodes with the old amount stop being paid at that block and are removed %3 blocks later.")
+                    .arg(next).arg(QLocale().toString((qlonglong)GetMNCollateral(next))).arg(BID_MN_GRACE_BLOCKS);
+        }
+        ui->labelSubtitle1->setText(baseSubtitle + "\n\n" + info);
+        ui->labelSubtitle1->setWordWrap(true);
+    }
     if (mnModel) mnModel->updateMNList();
     if (!timer) {
         timer = new QTimer(this);
@@ -479,8 +495,8 @@ void MasterNodesWidget::onCreateMNClicked()
         return;
     }
 
-    if (walletModel->getBalance() <= GetMNCollateral(chainActive.Height()) * COIN) {
-        inform(tr("Not enough balance to create a masternode, %1 BID required.").arg(GetMNCollateral(chainActive.Height())));
+    if (walletModel->getBalance() <= GetMNCollateral(chainActive.Height() + 1) * COIN) {
+        inform(tr("Not enough balance to create a masternode, %1 BID required.").arg(GetMNCollateral(chainActive.Height() + 1)));
         return;
     }
     showHideOp(true);

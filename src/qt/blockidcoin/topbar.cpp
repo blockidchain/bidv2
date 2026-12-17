@@ -25,6 +25,11 @@
 #include "wallet/wallet.h"
 
 #include <QPixmap>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #define REQUEST_UPGRADE_WALLET 1
 
@@ -56,6 +61,18 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
     setCssProperty({ui->labelAmountTopBID}, "amount-small-topbar");
     setCssProperty({ui->labelAmountBID}, "amount-topbar");
     setCssProperty({ui->labelPendingBID, ui->labelImmatureBID}, "amount-small-topbar");
+
+    // BID 3.0: live price under the balance. Every 5 minutes; off with -showprice=0, and off by default behind a proxy / Tor.
+    if (GetBoolArg("-showprice", !(mapArgs.count("-proxy") || mapArgs.count("-onion")))) {
+        labelPrice = new QLabel(this);
+        setCssProperty(labelPrice, "amount-small-topbar");
+        ui->verticalLayout_2->addWidget(labelPrice);
+        priceNam = new QNetworkAccessManager(this);
+        timerPrice = new QTimer(this);
+        connect(timerPrice, &QTimer::timeout, this, &TopBar::fetchPrice);
+        timerPrice->start(5 * 60 * 1000);
+        QTimer::singleShot(3000, this, &TopBar::fetchPrice);
+    }
 
     // Progress Sync
     progressBar = new QProgressBar(ui->layoutSync);
@@ -95,13 +112,14 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
 
     ui->pushButtonLock->setButtonClassStyle("cssClass", "btn-check-lock");
 
-    //if (isLightTheme()) {
-        //ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-light");
-        //ui->pushButtonTheme->setButtonText(tr("Light Theme"));
-    //} else {
-        //ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-dark");
-        //ui->pushButtonTheme->setButtonText(tr("Dark Theme"));
-    //}
+    // BID 3.0: theme switch back on (light / electric blue)
+    if (isLightTheme()) {
+        ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-light");
+        ui->pushButtonTheme->setButtonText(tr("Light Theme"));
+    } else {
+        ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-dark");
+        ui->pushButtonTheme->setButtonText(tr("Electric Blue Theme"));
+    }
 
     setCssProperty(ui->qrContainer, "container-qr");
     setCssProperty(ui->pushButtonQR, "btn-qr");
@@ -122,7 +140,7 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
     connect(ui->pushButtonQR, &QPushButton::clicked, this, &TopBar::onBtnReceiveClicked);
     connect(ui->btnQr, &QPushButton::clicked, this, &TopBar::onBtnReceiveClicked);
     connect(ui->pushButtonLock, &ExpandableButton::Mouse_Pressed, this, &TopBar::onBtnLockClicked);
-    //connect(ui->pushButtonTheme, &ExpandableButton::Mouse_Pressed, this, &TopBar::onThemeClicked);
+    connect(ui->pushButtonTheme, &ExpandableButton::Mouse_Pressed, this, &TopBar::onThemeClicked);
     connect(ui->pushButtonFAQ, &ExpandableButton::Mouse_Pressed, [this](){window->openFAQ();});
     connect(ui->pushButtonColdStaking, &ExpandableButton::Mouse_Pressed, this, &TopBar::onColdStakingClicked);
     connect(ui->pushButtonSync, &ExpandableButton::Mouse_HoverLeave, this, &TopBar::refreshProgressBarSize);
@@ -138,14 +156,14 @@ void TopBar::onThemeClicked()
 
     setTheme(lightTheme);
 
-    //if (lightTheme) {
-        //ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-light",  true);
-        //ui->pushButtonTheme->setButtonText(tr("Light Theme"));
-    //} else {
-        //ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-dark", true);
-        //ui->pushButtonTheme->setButtonText(tr("Dark Theme"));
-    //}
-    //updateStyle(ui->pushButtonTheme);
+    if (lightTheme) {
+        ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-light",  true);
+        ui->pushButtonTheme->setButtonText(tr("Light Theme"));
+    } else {
+        ui->pushButtonTheme->setButtonClassStyle("cssClass", "btn-check-theme-dark", true);
+        ui->pushButtonTheme->setButtonText(tr("Electric Blue Theme"));
+    }
+    updateStyle(ui->pushButtonTheme);
 
     Q_EMIT themeChanged(lightTheme);
 }
@@ -644,6 +662,64 @@ void TopBar::updateBalances(const CAmount& balance, const CAmount& unconfirmedBa
     ui->labelAmountBID->setText(totalBID);
     ui->labelPendingBID->setText(GUIUtil::formatBalance(unconfirmedBalance, nDisplayUnit));
     ui->labelImmatureBID->setText(GUIUtil::formatBalance(immatureBalance, nDisplayUnit));
+
+    lastTotalBalance = balance;
+    showPrice();
+}
+
+static double jsonNumber(const QJsonValue& v)
+{
+    return v.isString() ? v.toString().toDouble() : v.toDouble(-1);
+}
+
+void TopBar::fetchPrice()
+{
+    if (!priceNam) return;
+    const QString id = QString::fromStdString(GetArg("-pricecoingeckoid", "blockidcoin"));
+    QNetworkRequest req(QUrl("https://api.coingecko.com/api/v3/simple/price?ids=" + id + "&vs_currencies=usd"));
+    req.setRawHeader("User-Agent", "BLOCKIDCOIN-Wallet");
+    QNetworkReply* reply = priceNam->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, id]() {
+        reply->deleteLater();
+        double price = -1;
+        if (reply->error() == QNetworkReply::NoError)
+            price = jsonNumber(QJsonDocument::fromJson(reply->readAll()).object().value(id).toObject().value("usd"));
+        if (price > 0) {
+            bidPriceUsd = price;
+            showPrice();
+        } else {
+            fetchPriceFallback(); // not listed on CoinGecko (yet): use the exchange price
+        }
+    });
+}
+
+void TopBar::fetchPriceFallback()
+{
+    QNetworkRequest req(QUrl(QString::fromStdString(GetArg("-priceurl", "https://sharesbits.com/api/v1/ticker/BIDUSDT"))));
+    req.setRawHeader("User-Agent", "BLOCKIDCOIN-Wallet");
+    QNetworkReply* reply = priceNam->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) return;
+        const double price = jsonNumber(QJsonDocument::fromJson(reply->readAll()).object().value("last_price"));
+        if (price > 0) {
+            bidPriceUsd = price;
+            showPrice();
+        }
+    });
+}
+
+void TopBar::showPrice()
+{
+    if (!labelPrice) return;
+    if (bidPriceUsd <= 0) {
+        labelPrice->setText("");
+        return;
+    }
+    const double value = bidPriceUsd * (double)lastTotalBalance / COIN;
+    labelPrice->setText(tr("1 BID = $%1   (≈ $%2)")
+                        .arg(QString::number(bidPriceUsd, 'f', bidPriceUsd < 1 ? 6 : 4))
+                        .arg(QString::number(value, 'f', 2)));
 }
 
 void TopBar::resizeEvent(QResizeEvent *event)

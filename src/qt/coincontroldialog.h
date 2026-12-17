@@ -13,6 +13,8 @@
 #include <QAbstractButton>
 #include <QAction>
 #include <QDialog>
+#include <QComboBox>
+#include <QLineEdit>
 #include <QList>
 #include <QMenu>
 #include <QPoint>
@@ -68,6 +70,10 @@ private:
     Qt::SortOrder sortOrder;
     bool forDelegation;
     QList<CAmount> payAmounts{};
+    // BID 3.0: select coins by amount
+    QComboBox* comboSelectBy = nullptr;
+    QLineEdit* editSelectBy = nullptr;
+    void selectByAmount();
     unsigned int nSelectableInputs{0};
 
     QMenu* contextMenu;

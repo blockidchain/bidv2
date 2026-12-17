@@ -214,7 +214,7 @@ bool MasterNodeWizardDialog::createMN()
         SendCoinsRecipient sendCoinsRecipient(
                 QString::fromStdString(dest.ToString()),
                 QString::fromStdString(alias),
-                GetMNCollateral(chainActive.Height()) * COIN,
+                GetMNCollateral(chainActive.Height() + 1) * COIN, // the amount the next block accepts
                 "");
 
         // Send the 10 tx to one of your address
@@ -264,7 +264,7 @@ bool MasterNodeWizardDialog::createMN()
         int indexOut = -1;
         for (int i=0; i < (int)walletTx->vout.size(); i++) {
             CTxOut& out = walletTx->vout[i];
-            if (out.nValue == GetMNCollateral(chainActive.Height()) * COIN) {
+            if (out.nValue == GetMNCollateral(chainActive.Height() + 1) * COIN) {
                 indexOut = i;
                 break;
             }

@@ -17,6 +17,10 @@
 
 #include <assert.h>
 
+// BID 3.0 mainnet genesis (fresh chain)
+#define BID3_GENESIS_TIME 1766000000
+#define BID3_GENESIS_NONCE 681132
+
 static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesisOutputScript, uint32_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
     CMutableTransaction txNew;
@@ -40,7 +44,7 @@ static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesi
 
 static CBlock CreateGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
-    const char* pszTimestamp = "Germany to go into hard Easter lockdown as Covid-19 infections soar";
+    const char* pszTimestamp = "BLOCKIDCOIN 3.0 fresh chain - December 2026";
     const CScript genesisOutputScript = CScript() << ParseHex("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f") << OP_CHECKSIG;
     return CreateGenesisBlock(pszTimestamp, genesisOutputScript, nTime, nNonce, nBits, nVersion, genesisReward);
 }
@@ -55,23 +59,14 @@ static CBlock CreateGenesisBlock(uint32_t nTime, uint32_t nNonce, uint32_t nBits
  *    timestamp before)
  * + Contains no strange transactions
  */
+// BID 3.0 fresh chain: genesis only until the network has history
 static Checkpoints::MapCheckpoints mapCheckpoints =
-    boost::assign::map_list_of(0, uint256S("000002999bfaf73d8f4b2909bbd335d4ac86d7617c3495054e3d024a220df760"))
-	(1000, uint256S("0x0000074258d299a13af37764b937600dd8d402fa2748b0580300d332c2d10081"))
-	(10000, uint256S("0x6d875ca54c88b5cd31d9ccf2f322177a1b49af2f5d139181556c5682f06cc55a"))
-	(20000, uint256S("0xe1467493e9eaf07b7e0ef8931caef5629b810ef48d192748194ee7f0b5741287"))
-	(57894, uint256S("0x41b054650d78f03744f17e2240e1c257a32ac2067212ecec8dca696eda981611"))
-	(84591, uint256S("0x67ec84f7b721836439932a0b763b41e7b36d6731ef0d38674caafee575dd5c25"))
-	(127206, uint256S("0xc06df8615646d4a804b29cf4b5afb79edfc4ac55ca8f8e3a4407866f0db25f84"))
-	(254837, uint256S("0x8653f36d7ca2dc854afb0701894913c2127445e2cd38efd8e9e06ffa3aebdc16"))
-	(348972, uint256S("0x3b2640d53f34e0df9a8f2ef47cff9beb3940da2a118406e6307ebffb2fb94a7b"))
-	(423280, uint256S("0xd32e02083542d630cfc3022f8f57acb53266ba5646724d17cd966d944f5b2a1b"));
-
+    boost::assign::map_list_of(0, uint256S("0x00000d5f39783563b264c6a24aafcf9a13004120e35d1324fc04414c77d35030"));
 
 static const Checkpoints::CCheckpointData data = {
     &mapCheckpoints,
-    1642654995, // * UNIX timestamp of last checkpoint block
-    936263,          // * total number of transactions between genesis and last checkpoint
+    BID3_GENESIS_TIME, // * UNIX timestamp of last checkpoint block
+    0,          // * total number of transactions between genesis and last checkpoint
                 //   (the tx=... number in the SetBestChain debug.log lines)
     2000        // * estimated number of transactions per day after checkpoint
 };
@@ -102,11 +97,11 @@ public:
         networkID = CBaseChainParams::MAIN;
         strNetworkID = "main";
 
-        genesis = CreateGenesisBlock(1616498200, 1502101, 0x1e0ffff0, 1, 0.00000050 * COIN);
+        genesis = CreateGenesisBlock(BID3_GENESIS_TIME, BID3_GENESIS_NONCE, 0x1e0ffff0, 1, 0);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256("000002999bfaf73d8f4b2909bbd335d4ac86d7617c3495054e3d024a220df760"));
-        assert(genesis.hashMerkleRoot == uint256("a5157858db4f03c2f647c2c237860449a31f584b790b30dad7b986899c227071"));
- 
+        assert(consensus.hashGenesisBlock == uint256S("0x00000d5f39783563b264c6a24aafcf9a13004120e35d1324fc04414c77d35030"));
+        assert(genesis.hashMerkleRoot == uint256S("0x3415073f0586eda1f43af91086e3cc661bf63c31d6174b6a6c9e2bfc1967406c"));
+
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.powLimit   = ~UINT256_ZERO >> 20;   // blockidcoin starting difficulty is 1 / 2^12
         consensus.posLimitV1 = ~UINT256_ZERO >> 24;
@@ -117,25 +112,30 @@ public:
         consensus.nFutureTimeDriftPoW = 7200;
         consensus.nFutureTimeDriftPoS = 180;
         consensus.nMasternodeCountDrift = 20;       // num of MN we allow the see-saw payments to be off by
-        consensus.nMaxMoneyOut = 60000000 * COIN;
+        consensus.nMaxMoneyOut = 500000000 * COIN;     // BID 3.0 lifetime issuance cap
         consensus.nPoolMaxTransactions = 3;
         consensus.nProposalEstablishmentTime = 60 * 60 * 24;    // must be at least a day old to make it into a budget
-        consensus.nStakeMinAge = 60 * 60;
+        consensus.nStakeMinAge = 2 * 60 * 60;          // 2 hours
+        consensus.nMinStakeAmount = 1000 * COIN;       // per stake input
+        // Premine vesting (block 1, total 5,000,000 BID): address, amount, unlock height (0 = unlocked).
+        // TODO before launch: the client's list. Block 1 cannot be mined while this is empty.
+        consensus.vVesting = {
+        };
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
         consensus.nTargetSpacing = 1 * 60;
         consensus.nTimeSlotLength = 15;
-        consensus.devAddress = "GfLHdwSHiUdWwSCoorcaiZGgB41s7mbSp8";
         // timelock after last collateral change
         consensus.nCollateralMaturityEnforcementHeight = 650000;
         consensus.nCollateralMaturity = 262800; // 1 year
 				
         // spork keys
-        consensus.strSporkPubKey = "048ade2a641dba7db37031e124cb2603b120ba9877356fbe51d7f67ece1912739df828fbaa1da43ff9dd60ee27a177a9dec49ef35238c52ada13be6223e94b0200";
-        consensus.strSporkPubKeyOld = "0403932c276751b17a83e2af9fb14b97838fcb297768ed185e3a11746bd5e4c20f1078f6b0f9b531c7807b3a7d6f38b8380f85bdbd5ee5bbc8d7681ded872b830f";
-        consensus.nTime_EnforceNewSporkKey = 1610064000; // 01/08/2021 @ 12:00am (UTC)
-        consensus.nTime_RejectOldSporkKey = 1610060000; // 01/08/2021 @ 12:00am (UTC)
+        // BID 3.0: new spork key, old keys no longer accepted (private key kept off the repo)
+        consensus.strSporkPubKey = "04d2f32c35c7af8852777d311c46d2aebdef848c09ad426eda7ab1ed9c9b441116be386f35968f9c70eb3bc6a68af9ec189b3d689b34e4b42f8e5ff954cad463af";
+        consensus.strSporkPubKeyOld = "";
+        consensus.nTime_EnforceNewSporkKey = 1610064000;
+        consensus.nTime_RejectOldSporkKey = 1610060000;
 
         // height-based activations
         consensus.height_last_PoW = 1000;
@@ -158,16 +158,16 @@ public:
          * The characters are rarely used upper ASCII, not valid as UTF-8, and produce
          * a large 4-byte int at any alignment.
          */
-        pchMessageStart[0] = 0xd4;
-        pchMessageStart[1] = 0x62;
-        pchMessageStart[2] = 0x36;
-        pchMessageStart[3] = 0x51;
-        nDefaultPort = 31472;
+        pchMessageStart[0] = 0xb1;   // BID 3.0: new magic, old-chain nodes cannot connect
+        pchMessageStart[1] = 0xd3;
+        pchMessageStart[2] = 0x7c;
+        pchMessageStart[3] = 0xe5;
+        nDefaultPort = 8351;
 
-        vSeeds.push_back(CDNSSeedData("104.156.249.165", "104.156.249.165"));
-        vSeeds.push_back(CDNSSeedData("45.77.149.72", "45.77.149.72"));
-        vSeeds.push_back(CDNSSeedData("140.82.62.126", "140.82.62.126"));
-        vSeeds.push_back(CDNSSeedData("149.28.37.28", "149.28.37.28"));
+        // BID 3.0 seed nodes (3 servers, filled before launch)
+        // vSeeds.push_back(CDNSSeedData("seed1", "x.x.x.x"));
+        // vSeeds.push_back(CDNSSeedData("seed2", "x.x.x.x"));
+        // vSeeds.push_back(CDNSSeedData("seed3", "x.x.x.x"));
 
         // Note that of those with the service bits flag, most only support a subset of possible options
 
@@ -221,33 +221,39 @@ public:
         consensus.nFutureTimeDriftPoW = 7200;
         consensus.nFutureTimeDriftPoS = 180;
         consensus.nMasternodeCountDrift = 20;       // num of MN we allow the see-saw payments to be off by
-        consensus.nMaxMoneyOut = 99000000 * COIN;
+        consensus.nMaxMoneyOut = 500000000 * COIN;
         consensus.nPoolMaxTransactions = 3;
         consensus.nProposalEstablishmentTime = 60 * 60 * 24;    // must be at least a day old to make it into a budget
-        consensus.nStakeMinAge = 60 * 60;
+        consensus.nStakeMinAge = 2 * 60 * 60;
+        consensus.nMinStakeAmount = 1000 * COIN;
+        // Testnet premine: test keys only (ask the dev team), 2M free, 2M at 3000, 1M at 6000
+        consensus.vVesting = {
+            {"XNtNmcA7Z8FTw5mmZvTzyobZjKMBmvgNT5", 2000000 * COIN, 0},
+            {"XPoAMeRkH5fczcWXGu4aG7wt6qWrRVrB24", 2000000 * COIN, 3000},
+            {"XJugdx1HHVgbGrUFSJDBqkjvDpSmVFGn84", 1000000 * COIN, 6000},
+        };
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
         consensus.nTargetSpacing = 1 * 60;
         consensus.nTimeSlotLength = 15;
-        consensus.devAddress = "RSGQZGPGzxMNQkNB5KPPbEDuEPaJytMY6q";
         // timelock after last collateral change
         consensus.nCollateralMaturityEnforcementHeight = 650000;
-        consensus.nCollateralMaturity = 262800; // 1 yearf
+        consensus.nCollateralMaturity = 262800; // 1 year
 
         // spork keys
-        consensus.strSporkPubKey = "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f";
-        consensus.strSporkPubKeyOld = "046f781df141e6ab82ca37ddb745803e2d4744137dcfdccd4e8f1e308e2001738e450e35a92828e85b99e18d88f4b78f7fe4eaf1072d91a06b82e44f02a4e425b2";
+        consensus.strSporkPubKey = "04f002e7dda3ce17af05d3d3e8a3439360e6322d2384a7bdc6cd218cb7c3255b49c3ec3970c2a421831013edb937b48559769c3dcd239a9dabb1fc91041a9c3ddc";
+        consensus.strSporkPubKeyOld = "";
         consensus.nTime_EnforceNewSporkKey = 1610066000;
         consensus.nTime_RejectOldSporkKey = 1610060000;
 
-        // height based activations
+        // height based activations: same as mainnet so the testnet runs the launch path
         consensus.height_last_PoW = 1000;
-        consensus.height_start_BIP65 = 851019;                  // Block v5: d1ec8838ba8f644e78dd4f8e861d31e75457dfe607b31deade30e806b5f46c1c
-        consensus.height_start_MessSignaturesV2 = 1347000;      // height_start_TimeProtoV2
-        consensus.height_start_StakeModifierNewSelection = 51197;
-        consensus.height_start_StakeModifierV2 = 1214000;       // Block v6: 1822577176173752aea33d1f60607cefe9e0b1c54ebaa77eb40201a385506199
-        consensus.height_start_TimeProtoV2 = 1347000;           // Block v7: 30c173ffc09a13f288bf6e828216107037ce5b79536b1cebd750a014f4939882
+        consensus.height_start_BIP65 = 1003;
+        consensus.height_start_MessSignaturesV2 = 1030;
+        consensus.height_start_StakeModifierNewSelection = 1;
+        consensus.height_start_StakeModifierV2 = 1001;
+        consensus.height_start_TimeProtoV2 = 1030;
 
         // Network upgrades
         consensus.vUpgrades[Consensus::BASE_NETWORK].nActivationHeight =
@@ -263,11 +269,11 @@ public:
          * a large 4-byte int at any alignment.
          */
         
-        pchMessageStart[0] = 0xf3;
-        pchMessageStart[1] = 0x24;
-        pchMessageStart[2] = 0x9a;
-        pchMessageStart[3] = 0x5f;
-        nDefaultPort = 8452;
+        pchMessageStart[0] = 0xb2;   // BID 3.0 testnet: new magic, old testnet nodes cannot connect
+        pchMessageStart[1] = 0xd4;
+        pchMessageStart[2] = 0x7d;
+        pchMessageStart[3] = 0xe6;
+        nDefaultPort = 18351;
 
         vFixedSeeds.clear();
         vSeeds.clear();
@@ -323,16 +329,22 @@ public:
         consensus.nFutureTimeDriftPoW = 7200;
         consensus.nFutureTimeDriftPoS = 180;
         consensus.nMasternodeCountDrift = 20;       // num of MN we allow the see-saw payments to be off by
-        consensus.nMaxMoneyOut = 99000000 * COIN;
+        consensus.nMaxMoneyOut = 500000000 * COIN;
         consensus.nPoolMaxTransactions = 3;
         consensus.nProposalEstablishmentTime = 60 * 60 * 24;    // must be at least a day old to make it into a budget
         consensus.nStakeMinAge = 60 * 60;
+        consensus.nMinStakeAmount = 1000 * COIN;
+        // test premine: 2M unlocked, 2M locked to height 400, 1M locked to height 600
+        consensus.vVesting = {
+            {"XNtNmcA7Z8FTw5mmZvTzyobZjKMBmvgNT5", 2000000 * COIN, 0},
+            {"XPoAMeRkH5fczcWXGu4aG7wt6qWrRVrB24", 2000000 * COIN, 400},
+            {"XJugdx1HHVgbGrUFSJDBqkjvDpSmVFGn84", 1000000 * COIN, 600},
+        };
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
         consensus.nTargetSpacing = 1 * 60;
         consensus.nTimeSlotLength = 15;
-        consensus.devAddress = "RSGQZGPGzxMNQkNB5KPPbEDuEPaJytMY6q";
         // timelock after last collateral change
         consensus.nCollateralMaturityEnforcementHeight = 650000;
         consensus.nCollateralMaturity = 262800; // 1 year
@@ -348,7 +360,7 @@ public:
         consensus.nTime_RejectOldSporkKey = 1610060000;
 
         // height based activations
-        consensus.height_last_PoW = 350;
+        consensus.height_last_PoW = 250;   // stake modifier V2 starts right after (251), as on mainnet (1000/1001)
         consensus.height_start_BIP65 = 851019;              // Not defined for regtest. Inherit TestNet value.
         consensus.height_start_MessSignaturesV2 = 1;
         consensus.height_start_StakeModifierNewSelection = 0;

@@ -404,7 +404,7 @@ std::vector<COutput> CActiveMasternode::SelectCoinsMasternode()
 
     // Filter
     for (const COutput& out : vCoins) {
-        if (out.tx->vout[out.i].nValue == GetMNCollateral(chainActive.Height()) * COIN) { //exactly
+        if (IsMNCollateralAccepted(out.tx->vout[out.i].nValue, chainActive.Height() + 1)) { // current, or next phase while pre-registration is open
             filteredCoins.push_back(out);
         }
     }

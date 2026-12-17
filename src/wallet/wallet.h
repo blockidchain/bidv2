@@ -64,7 +64,8 @@ static const unsigned int MAX_FREE_TRANSACTION_CREATE_SIZE = 1000;
 //! -custombackupthreshold default
 static const int DEFAULT_CUSTOMBACKUPTHRESHOLD = 1;
 //! -minstakesplit default
-static const CAmount DEFAULT_MIN_STAKE_SPLIT_THRESHOLD = 300 * COIN;
+// above the 1,000 BID minimum stake, so split outputs (after the masternode share) can still stake
+static const CAmount DEFAULT_MIN_STAKE_SPLIT_THRESHOLD = 1100 * COIN;
 
 class CAccountingEntry;
 class CCoinControl;
@@ -233,7 +234,7 @@ private:
 
 public:
 
-    static const CAmount DEFAULT_STAKE_SPLIT_THRESHOLD = 300 * COIN;
+    static const CAmount DEFAULT_STAKE_SPLIT_THRESHOLD = 2000 * COIN;
 
     //! Generates hd wallet //
     bool SetupSPKM();

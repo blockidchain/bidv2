@@ -12,6 +12,9 @@
 #include "amount.h"
 #include <QTimer>
 #include <QProgressBar>
+#include <QLabel>
+
+class QNetworkAccessManager;
 
 class blockidcoinGUI;
 class WalletModel;
@@ -83,6 +86,16 @@ private:
     bool isInitializing = true;
 
     void updateTorIcon();
+
+    // BID 3.0: live BID price (CoinGecko, fallback Sharesbits ticker)
+    QNetworkAccessManager* priceNam = nullptr;
+    QTimer* timerPrice = nullptr;
+    QLabel* labelPrice = nullptr;
+    double bidPriceUsd = -1;
+    CAmount lastTotalBalance = 0;
+    void fetchPrice();
+    void fetchPriceFallback();
+    void showPrice();
 };
 
 #endif // TOPBAR_H

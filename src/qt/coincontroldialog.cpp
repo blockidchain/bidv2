@@ -32,6 +32,7 @@
 #include <QSettings>
 #include <QString>
 #include <QTreeWidget>
+#include <QDoubleValidator>
 
 CCoinControl* CoinControlDialog::coinControl = new CCoinControl();
 
@@ -167,6 +168,25 @@ CoinControlDialog::CoinControlDialog(QWidget* parent, bool _forDelegation) : QDi
     // Toggle lock state
     connect(ui->pushButtonToggleLock, &QPushButton::clicked, this, &CoinControlDialog::buttonToggleLockClicked);
 
+    // BID 3.0: select coins by amount, e.g. every coin under 1,000 BID to merge them into one stakeable coin
+    comboSelectBy = new QComboBox(this);
+    comboSelectBy->addItem(tr("Less than"));
+    comboSelectBy->addItem(tr("Greater than"));
+    comboSelectBy->addItem(tr("Equal to"));
+    editSelectBy = new QLineEdit(this);
+    editSelectBy->setPlaceholderText(tr("Amount (BID)"));
+    editSelectBy->setValidator(new QDoubleValidator(0, 500000000, 8, editSelectBy));
+    editSelectBy->setMaximumWidth(140);
+    QPushButton* btnSelectBy = new QPushButton(tr("Select by amount"), this);
+    btnSelectBy->setMinimumHeight(40);
+    setCssProperty(btnSelectBy, "btn-check");
+    setCssProperty(editSelectBy, "edit-primary");
+    ui->horizontalLayoutPanel->insertWidget(1, comboSelectBy);
+    ui->horizontalLayoutPanel->insertWidget(2, editSelectBy);
+    ui->horizontalLayoutPanel->insertWidget(3, btnSelectBy);
+    connect(btnSelectBy, &QPushButton::clicked, this, &CoinControlDialog::selectByAmount);
+    connect(editSelectBy, &QLineEdit::returnPressed, this, &CoinControlDialog::selectByAmount);
+
     // change coin control first column label due Qt4 bug.
     // see https://github.com/bitcoin/bitcoin/issues/5716
     ui->treeWidget->headerItem()->setText(COLUMN_CHECKBOX, QString());
@@ -236,6 +256,38 @@ void CoinControlDialog::buttonSelectAllClicked()
         coinControl->UnSelectAll(); // just to be sure
     updateLabels();
     updateDialogLabels();
+}
+
+// BID 3.0: tick every unlocked coin whose amount is less than / greater than / equal to the amount typed
+void CoinControlDialog::selectByAmount()
+{
+    CAmount limit = 0;
+    if (!BitcoinUnits::parse(BitcoinUnits::BID, editSelectBy->text().replace(',', '.'), &limit) || limit <= 0) {
+        editSelectBy->setFocus();
+        return;
+    }
+    const int mode = comboSelectBy->currentIndex(); // 0 less, 1 greater, 2 equal
+    std::vector<QTreeWidgetItem*> leaves;
+    for (int i = 0; i < ui->treeWidget->topLevelItemCount(); i++) {
+        QTreeWidgetItem* top = ui->treeWidget->topLevelItem(i);
+        if (top->childCount() == 0) leaves.push_back(top);
+        for (int j = 0; j < top->childCount(); j++) leaves.push_back(top->child(j));
+    }
+    ui->treeWidget->setEnabled(false);
+    int n = 0;
+    for (QTreeWidgetItem* item : leaves) {
+        if (item->text(COLUMN_TXHASH).length() != 64 || item->isDisabled()) continue; // only real, unlocked coins
+        const CAmount v = item->data(COLUMN_AMOUNT, Qt::UserRole).toLongLong();
+        const bool match = mode == 0 ? v < limit : (mode == 1 ? v > limit : v == limit);
+        if (match && item->checkState(COLUMN_CHECKBOX) != Qt::Checked) {
+            item->setCheckState(COLUMN_CHECKBOX, Qt::Checked);
+            n++;
+        }
+    }
+    ui->treeWidget->setEnabled(true);
+    updateLabels();
+    updateDialogLabels();
+    inform(tr("%1 coin(s) selected").arg(n));
 }
 
 // Toggle lock state

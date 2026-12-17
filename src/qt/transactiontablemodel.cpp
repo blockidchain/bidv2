@@ -437,7 +437,7 @@ QString TransactionTableModel::formatTxType(const TransactionRecord* wtx) const
     case TransactionRecord::P2CSUnlockStaker:
         return tr("Stake delegation spent by");
     case TransactionRecord::Generated:
-        return tr("DEV Reward");
+        return tr("Mined");
     default:
         return QString();
     }

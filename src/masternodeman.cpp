@@ -510,6 +510,9 @@ CMasternode* CMasternodeMan::GetNextMasternodeInQueueForPayment(int nBlockHeight
         //make sure it has as many confirmations as there are masternodes
         if (mn.GetMasternodeInputAge() < nMnCount) continue;
 
+        // BID 3.0: only nodes holding this phase's exact collateral are paid
+        if (!IsMNCollateralPayable(mn.nCollateralValue, nBlockHeight)) continue;
+
         vecMasternodeLastPaid.push_back(std::make_pair(mn.SecondsSincePayment(), mn.vin));
     }
 
@@ -580,10 +583,13 @@ CMasternode* CMasternodeMan::GetCurrentMasterNode(int mod, int64_t nBlockHeight,
     int64_t score = 0;
     CMasternode* winner = NULL;
 
+    const int nPayHeight = nBlockHeight > 0 ? (int)nBlockHeight : chainActive.Height() + 1;
+
     // scan for winner
     for (CMasternode& mn : vMasternodes) {
         mn.Check();
         if (mn.protocolVersion < minProtocol || !mn.IsEnabled()) continue;
+        if (!IsMNCollateralPayable(mn.nCollateralValue, nPayHeight)) continue;
 
         // calculate the score for each Masternode
         uint256 n = mn.CalculateScore(mod, nBlockHeight);

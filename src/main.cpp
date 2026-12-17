@@ -10,6 +10,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "main.h"
+#include "base58.h"
 
 #include "addrman.h"
 #include "amount.h"
@@ -1593,193 +1594,100 @@ double ConvertBitsToDouble(unsigned int nBits)
     return dDiff;
 }
 
+/**
+ * BID 3.0 emission (fresh chain). All amounts in satoshis, no floating point.
+ *  height 1        premine 5,000,000
+ *  heights 2-1000  PoW 250 per block
+ *  from 1001       phase i = min((h-1)/50000, 13): total = round(10*1.05^i, 8), PoS = round(0.75*1.005^i, 8), MN = total - PoS
+ * Issuance stops at 500,000,000 (nMaxMoneyOut); the last block pays only what is left, split pro rata.
+ */
+static const CAmount BID_PREMINE = 5000000 * COIN;
+static const CAmount BID_POW_REWARD = 250 * COIN;
+static const CAmount BID_TOTAL_REWARD[BID_LAST_PHASE + 1] = {
+    1000000000, 1050000000, 1102500000, 1157625000, 1215506250, 1276281563, 1340095641,
+    1407100423, 1477455444, 1551328216, 1628894627, 1710339358, 1795856326, 1885649142};
+static const CAmount BID_STAKE_REWARD[BID_LAST_PHASE + 1] = {
+    75000000, 75375000, 75751875, 76130634, 76511288, 76893844, 77278313,
+    77664705, 78053028, 78443293, 78835510, 79229687, 79625836, 80023965};
+
+int64_t GetBIDScheduledReward(int nHeight)
+{
+    if (nHeight <= 0) return 0;
+    if (nHeight == 1) return BID_PREMINE;
+    if (nHeight <= Params().GetConsensus().height_last_PoW) return BID_POW_REWARD;
+    return BID_TOTAL_REWARD[GetBIDPhase(nHeight)];
+}
+
+int64_t GetBIDScheduledStakeReward(int nHeight)
+{
+    if (nHeight <= Params().GetConsensus().height_last_PoW) return GetBIDScheduledReward(nHeight);
+    return BID_STAKE_REWARD[GetBIDPhase(nHeight)];
+}
+
+/** Scheduled issuance of heights 1..nHeight (before the cap). Closed form, so it does not depend on chain state or burns. */
+int64_t GetBIDIssuedThrough(int nHeight)
+{
+    if (nHeight <= 0) return 0;
+    const int lastPoW = Params().GetConsensus().height_last_PoW;
+    CAmount issued = BID_PREMINE;
+    issued += BID_POW_REWARD * (CAmount)(std::min(nHeight, lastPoW) - 1);
+    for (int phase = 0; phase <= BID_LAST_PHASE && nHeight > lastPoW; phase++) {
+        const int from = std::max(lastPoW + 1, phase * BID_PHASE_BLOCKS + 1);
+        const int to = phase == BID_LAST_PHASE ? nHeight : std::min(nHeight, (phase + 1) * BID_PHASE_BLOCKS);
+        if (to < from) continue;
+        issued += BID_TOTAL_REWARD[phase] * (CAmount)(to - from + 1);
+        if (issued >= Params().GetConsensus().nMaxMoneyOut) return Params().GetConsensus().nMaxMoneyOut;
+    }
+    return std::min(issued, Params().GetConsensus().nMaxMoneyOut);
+}
+
 int64_t GetBlockValue(int nHeight)
 {
-    int64_t nSubsidy = 0;
-
-    if (nHeight == 1) {
-        nSubsidy = 360000 * COIN;
-    } else if (nHeight <= 1000) { 
-        nSubsidy = 1000.00 * COIN;
-    } else if (nHeight <= 20000) {
-        nSubsidy = 0.008 * COIN;
-    } else if (nHeight <= 30000) {
-        nSubsidy = 0.04 * COIN;
-    } else if (nHeight <= 40000) {
-        nSubsidy = 0.06 * COIN;
-    } else if (nHeight <= 60000) {
-        nSubsidy = 0.10 * COIN;
-    } else if (nHeight <= 100000) {
-        nSubsidy = 0.40 * COIN;
-    } else if (nHeight <= 125000) {
-        nSubsidy = 0.65 * COIN;
-    } else if (nHeight <= 150000) {
-        nSubsidy = 1.00 * COIN;
-    } else if (nHeight <= 175000) {
-        nSubsidy = 2.00 * COIN;
-    } else if (nHeight <= 190000) {
-        nSubsidy = 3.00 * COIN;
-    } else if (nHeight <= 215000) {
-        nSubsidy = 4.00 * COIN;
-    } else if (nHeight <= 240000) {
-        nSubsidy = 6.00 * COIN;
-    } else if (nHeight <= 265000) {
-        nSubsidy = 7.00 * COIN;
-    } else if (nHeight <= 290000) {
-        nSubsidy = 8.00 * COIN;
-    } else if (nHeight <= 350000) {
-        nSubsidy = 12.00 * COIN;
-    } else if (nHeight <= 400000) {
-        nSubsidy = 14.00 * COIN;
-    } else if (nHeight <= 435000) {
-        nSubsidy = 16.00 * COIN;
-    } else if (nHeight <= 460000) {
-        nSubsidy = 700.05 * COIN;
-    } else if (nHeight <= 490000) {
-        nSubsidy = 1000.05 * COIN;
-    } else if (nHeight <= 500000) {
-        nSubsidy = 900.05 * COIN;
-    } else if (nHeight <= 510000) {
-        nSubsidy = 800.05 * COIN;
-    } else if (nHeight <= 520000) {
-        nSubsidy = 700.05 * COIN;
-    } else if (nHeight <= 530000) {
-        nSubsidy = 600.05 * COIN;
-    } else if (nHeight <= 540000) {
-        nSubsidy = 500.05 * COIN;
-    } else if (nHeight <= 550000) {
-        nSubsidy = 400.05 * COIN;
-    } else if (nHeight <= 570000) {
-        nSubsidy = 300.05 * COIN;
-    } else if (nHeight <= 630000) {
-        nSubsidy = 200.05 * COIN;
-    } else {
-        nSubsidy = 500.05 * COIN;
-    }
-
-    return nSubsidy;
+    const CAmount scheduled = GetBIDScheduledReward(nHeight);
+    const CAmount left = Params().GetConsensus().nMaxMoneyOut - GetBIDIssuedThrough(nHeight - 1);
+    if (left <= 0) return 0;
+    return std::min(scheduled, left);
 }
 
+/** Masternode share of a block reward: everything except the staker's share (pro rata on the final partial block). */
 int64_t GetMasternodePayment(int nHeight, int64_t blockValue)
 {
-    int64_t mnSubsidy = 0;
-
-    if (nHeight <= 1000) {
-        mnSubsidy = 0 * COIN;
-    } else if (nHeight <= 20000) {
-        mnSubsidy = 0.0064 * COIN;
-    } else if (nHeight <= 30000) {
-        mnSubsidy = 0.0385 * COIN;
-    } else if (nHeight <= 40000) {
-        mnSubsidy = 0.05 * COIN;
-    } else if (nHeight <= 60000) {
-        mnSubsidy = 0.09 * COIN;
-    } else if (nHeight <= 100000) {
-        mnSubsidy = 0.36 * COIN;
-    } else if (nHeight <= 125000) {
-        mnSubsidy = 0.57 * COIN;
-    } else if (nHeight <= 150000) {
-        mnSubsidy = 0.91 * COIN;
-    } else if (nHeight <= 175000) {
-        mnSubsidy = 1.90 * COIN;
-    } else if (nHeight <= 190000) {
-        mnSubsidy = 2.90 * COIN;
-    } else if (nHeight <= 215000) {
-        mnSubsidy = 3.90 * COIN;
-    } else if (nHeight <= 240000) {
-        mnSubsidy = 5.90 * COIN;
-    } else if (nHeight <= 265000) {
-        mnSubsidy = 6.90 * COIN;
-    } else if (nHeight <= 290000) {
-        mnSubsidy = 7.90 * COIN;
-    } else if (nHeight <= 350000) {
-        mnSubsidy = 11.90 * COIN;
-    } else if (nHeight <= 400000) {
-        mnSubsidy = 13.90 * COIN;
-    } else if (nHeight <= 435000) {
-        mnSubsidy = 15.90 * COIN;
-    } else if (nHeight <= 460000) {
-        mnSubsidy = 350 * COIN;
-    } else if (nHeight <= 490000) {
-        mnSubsidy = 500 * COIN;
-    } else if (nHeight <= 500000) {
-        mnSubsidy = 450 * COIN;
-    } else if (nHeight <= 510000) {
-        mnSubsidy = 400 * COIN;
-    } else if (nHeight <= 520000) {
-        mnSubsidy = 350 * COIN;
-    } else if (nHeight <= 530000) {
-        mnSubsidy = 300 * COIN;
-    } else if (nHeight <= 540000) {
-        mnSubsidy = 250 * COIN;
-    } else if (nHeight <= 550000) {
-        mnSubsidy = 200 * COIN;
-    } else if (nHeight <= 570000) {
-        mnSubsidy = 150 * COIN;
-    } else if (nHeight <= 630000) {
-        mnSubsidy = 100 * COIN;
-    } else {
-        mnSubsidy = 300 * COIN;
+    if (nHeight <= Params().GetConsensus().height_last_PoW || blockValue <= 0) return 0;
+    const CAmount scheduled = GetBIDScheduledReward(nHeight);
+    CAmount stake = GetBIDScheduledStakeReward(nHeight);
+    if (blockValue < scheduled) {
+        // blockValue < 2e9 and stake < 1e8: the product fits in int64
+        stake = blockValue * stake / scheduled;
     }
-
-    // sanity check, should never happen
-    if (mnSubsidy > blockValue)
-        return 0;
-
-    return mnSubsidy;
+    return blockValue - stake;
 }
 
-int64_t GetDevPayment(int nHeight, int64_t blockValue)
+bool GetPremineOutputs(std::vector<CTxOut>& vout)
 {
-    int64_t nDevPayment = 0;
-
-    if (nHeight <= 1000) { 
-        nDevPayment = 0;
-    } else if (nHeight <= 20000) {
-        nDevPayment = 0.0008 * COIN;
-    } else if (nHeight <= 30000) {
-        nDevPayment = 0.00075 * COIN;
-    } else if (nHeight <= 40000) {
-        nDevPayment = 0.005 * COIN;
-    } else if (nHeight <= 60000) {
-        nDevPayment = 0.005 * COIN;
-    } else if (nHeight <= 100000) {
-        nDevPayment = 0.02 * COIN;
-    } else if (nHeight <= 125000) {
-        nDevPayment = 0.04 * COIN;
-    } else if (nHeight <= 150000) {
-        nDevPayment = 0.045 * COIN;
-    } else if (nHeight <= 435000) {
-        nDevPayment = 0.05 * COIN;
-    } else if (nHeight <= 460000) {
-        nDevPayment = 350 * COIN;
-    } else if (nHeight <= 490000) {
-        nDevPayment = 500 * COIN;
-    } else if (nHeight <= 500000) {
-        nDevPayment = 450 * COIN;
-    } else if (nHeight <= 510000) {
-        nDevPayment = 400 * COIN;
-    } else if (nHeight <= 520000) {
-        nDevPayment = 350 * COIN;
-    } else if (nHeight <= 530000) {
-        nDevPayment = 300 * COIN;
-    } else if (nHeight <= 540000) {
-        nDevPayment = 250 * COIN;
-    } else if (nHeight <= 550000) {
-        nDevPayment = 200 * COIN;
-    } else if (nHeight <= 570000) {
-        nDevPayment = 150 * COIN;
-    } else if (nHeight <= 630000) {
-        nDevPayment = 100 * COIN;
-    } else {
-        nDevPayment = 200 * COIN;
+    vout.clear();
+    CAmount total = 0;
+    for (const Consensus::VestingOutput& v : Params().GetConsensus().vVesting) {
+        const CTxDestination dest = DecodeDestination(v.address);
+        if (!IsValidDestination(dest) || v.nAmount <= 0) return false;
+        vout.emplace_back(v.nAmount, GetScriptForDestination(dest));
+        total += v.nAmount;
     }
+    return !vout.empty() && total == BID_PREMINE;
+}
 
-    // sanity check, should never happen
-    if (nDevPayment > blockValue)
-        return 0;
+int GetVestingUnlockHeight(int nCoinHeight, bool fCoinBase, unsigned int n)
+{
+    const std::vector<Consensus::VestingOutput>& vesting = Params().GetConsensus().vVesting;
+    if (nCoinHeight != 1 || !fCoinBase || n >= vesting.size()) return 0;
+    return vesting[n].nUnlockHeight;
+}
 
-    return nDevPayment;
+CAmount GetVestingLocked(int nHeight)
+{
+    CAmount locked = 0;
+    for (const Consensus::VestingOutput& v : Params().GetConsensus().vVesting)
+        if (v.nUnlockHeight > nHeight) locked += v.nAmount;
+    return nHeight >= 1 ? locked : 0;
 }
 
 bool IsInitialBlockDownload()
@@ -1999,6 +1907,12 @@ bool CheckTxInputs(const CTransaction& tx, CValidationState& state, const CCoins
                 return state.Invalid(false, REJECT_INVALID, "bad-txns-premature-spend-of-coinbase-coinstake",
                         strprintf("tried to spend coinbase/coinstake at depth %d", nSpendHeight - coins->nHeight));
         }
+
+        // BID 3.0: vested premine cannot move before its unlock height
+        const int nUnlock = GetVestingUnlockHeight(coins->nHeight, coins->IsCoinBase(), prevout.n);
+        if (nSpendHeight < nUnlock)
+            return state.Invalid(false, REJECT_INVALID, "bad-txns-vesting-locked",
+                    strprintf("vested premine unlocks at height %d", nUnlock));
 
         // Check for negative or overflow input values
         nValueIn += coins->vout[prevout.n].nValue;
@@ -2381,27 +2295,20 @@ bool ConnectBlock(const CBlock& block, CValidationState& state, CBlockIndex* pin
                          REJECT_INVALID, "bad-cb-amount");
     }
 
-    // <BLOCKIDCOIN
-    if (pindex->nHeight > last_pow_block) {
-      CAmount nDevReward = GetDevPayment(pindex->pprev->nHeight + 1, nExpectedMint);
-
-      if (nDevReward > 0) {
-        CTxDestination destination = CBitcoinAddress(Params().GetConsensus().devAddress).Get();
-        CScript DEV_SCRIPT = GetScriptForDestination(destination);
-        bool DevPaid = false;
-
-        for (const auto& output : block.vtx[1].vout) {
-            if (output.scriptPubKey == DEV_SCRIPT && output.nValue == nDevReward) {
-                DevPaid = true;
-                break;
-            }
+    // BID 3.0: block 1 must pay exactly the vesting table (addresses, amounts, order)
+    if (pindex->nHeight == 1) {
+        std::vector<CTxOut> premine;
+        if (!GetPremineOutputs(premine))
+            return state.DoS(100, error("ConnectBlock() : premine vesting table is missing or wrong"), REJECT_INVALID, "bad-premine-table");
+        const CTransaction& cb = block.vtx[0];
+        if (cb.vout.size() != premine.size())
+            return state.DoS(100, error("ConnectBlock() : premine has %u outputs, expected %u", cb.vout.size(), premine.size()), REJECT_INVALID, "bad-premine");
+        for (unsigned int i = 0; i < premine.size(); i++) {
+            if (cb.vout[i].nValue != premine[i].nValue || cb.vout[i].scriptPubKey != premine[i].scriptPubKey)
+                return state.DoS(100, error("ConnectBlock() : premine output %u does not match the vesting table", i), REJECT_INVALID, "bad-premine");
         }
-        if (!DevPaid) {
-            return state.DoS(100, error("ConnectBlock(): no dev reward"), REJECT_INVALID, "no-dev-reward");
-        }
-      }
     }
-    // BLOCKIDCOIN>
+
 
     if (!control.Wait())
         return state.DoS(100, error("%s: CheckQueue failed", __func__), REJECT_INVALID, "block-validation-failed");

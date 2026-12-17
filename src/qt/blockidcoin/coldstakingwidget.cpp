@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "qt/blockidcoin/coldstakingwidget.h"
+#include "chainparams.h"
 #include "qt/blockidcoin/forms/ui_coldstakingwidget.h"
 #include "qt/blockidcoin/qtutils.h"
 #include "amount.h"
@@ -100,6 +101,11 @@ ColdStakingWidget::ColdStakingWidget(blockidcoinGUI* parent) :
 
     /* Subtitle */
     setCssSubtitleScreen(ui->labelSubtitle1);
+    // BID 3.0: minimum stake per coin
+    ui->labelSubtitle1->setText(ui->labelSubtitle1->text() + "\n\n" +
+            tr("Each coin must hold at least %1 BID to stake. Smaller coins can be merged with Coin Control (select by amount).")
+            .arg(QLocale().toString((qlonglong)(Params().GetConsensus().nMinStakeAmount / COIN))));
+    ui->labelSubtitle1->setWordWrap(true);
     spacerDiv = new QSpacerItem(40, 20, QSizePolicy::Maximum, QSizePolicy::Expanding);
 
     setCssProperty(ui->labelSubtitleDescription, "text-title");
