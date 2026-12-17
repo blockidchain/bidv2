@@ -1,0 +1,25 @@
+# BID 3.0: decisions (agreed with the client)
+
+Don't change these without the client's OK. Add new ones with a date.
+
+| Date | Decision |
+|---|---|
+| 2026-12 | Fresh chain with a new genesis (not a fork of the old BID chain); new network magic and ports 8351/8352 |
+| 2026-12 | Max supply **500,000,000 BID**, enforced by consensus; last block pro rata |
+| 2026-12 | Premine **5,000,000 BID** in block 1, paid to a **vesting table** (address, amount, unlock height); locked coins can't be spent or staked |
+| 2026-12 | PoW blocks 2–1000 at **250 BID** each |
+| 2026-12 | PoS reward **10 BID** in phase 0, **+5% per phase**; staker **0.75 BID** +0.5% per phase; masternode gets the rest. 50,000 blocks per phase, 14 phases (0–13), phase 13 runs to the cap |
+| 2026-12 | Masternode collateral **10,000 + 5,000 × phase** (max 75,000) |
+| 2026-12 | Old collateral accepted **50 blocks** after a phase change, but **not paid** |
+| 2026-12 | **Dev fee removed** |
+| 2026-12 | **Minimum stake 1,000 BID** per input; stake age **2 hours** |
+| 2026-12 | New spork keys; old keys no longer accepted |
+| 2026-12 | Wallet shows the live price (CoinGecko, fallback Sharesbits), off with proxy/Tor |
+| 2026-12 | "Powered by Chainnomy" in the wallets (logo + link to come) |
+| 2026-12 | Source stays private until the PoW phase ends; pushed only to the private repo `mahadi0406/blockidcoin-core` |
+
+## Open (waiting on the client)
+- Pre-register window before a phase change (yes/no, length)
+- 1-year collateral lock (keep/remove)
+- Income after the 500M cap (fees)
+- Vesting list, seed IPs, logo/splash, Chainnomy assets

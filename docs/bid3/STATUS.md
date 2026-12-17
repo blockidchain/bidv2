@@ -1,0 +1,37 @@
+# BID 3.0: status
+
+Last update: **2026-12-18**. Overall: **~65%** (coding almost done; waiting on client data + testing + release builds).
+
+## Steps
+| # | Step | State |
+|---|---|---|
+| 1 | Chain rules: rewards, 500M cap, premine + vesting, collateral phases, min stake, dev fee removed | ✅ Done |
+| 2 | Regtest testing | 🟡 Mostly. Premine, PoW, vesting lock, unlock spend, PoS, supply info pass. **Masternode payment test with 2 nodes not done** |
+| 3 | New genesis, network ID, ports, spork keys, testnet | ✅ Done (seed IPs missing) |
+| 4 | Wallet (Qt) | 🟡 Code done: v3.0.0, live price, electric blue theme + theme button, Coin Control by amount, collateral/min-stake info, "Powered by Chainnomy". **Logo, splash, Chainnomy logo missing** |
+| 5 | Release builds Windows / Linux / Mac | ❌ Scripts written (`~/Sites/bid-build/release/`), not run yet |
+| 6 | Testnet run with real servers | ❌ |
+| 7 | Explorer + supply API (`supply-api.py`) on a server | ❌ API written, not deployed |
+| 8 | Mainnet launch: seeds, mine block 1 (premine), PoW 1000 blocks, PoS | ❌ Needs the client's data |
+
+## Last changes, not compiled yet
+- 2026-12-16: "DEV Reward" label → "Mined"; wallet treats old-phase collateral as collateral during grace; masternode wizard uses the next block's collateral; copyright 2026; "Powered by Chainnomy" on the splash.
+- **Run BUILD-TEST.md steps 1–3 to confirm they compile.**
+
+## Missing
+**From the client** (details in CLIENT-NEEDS.md): vesting list · 3 seed IPs · fee rule after the cap · pre-register window yes/no · 1-year collateral lock keep/remove · BID logo + splash · Chainnomy logo + link.
+
+**Our side**
+1. Compile + run the regtest test with the latest code
+2. 2-node masternode test: payment goes to the MN; collateral change at a phase boundary (grace 50 blocks)
+3. Visual check of the wallet in VNC
+4. Release builds (Windows, Linux, Mac)
+5. Testnet on servers, explorer, supply API
+6. Put the client data into `src/chainparams.cpp` (vesting, seeds) and `src/main.h` (pre-register) when it arrives
+
+## Next step
+Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
+
+## Other client work queued after BID
+- "Powered by Chainnomy" on all projects/wallets/footers (needs logo + link).
+- **Equiti (EQT)**: own network + explorer, plus tokens on ETH/BNB/Polygon (same address), Solana, Tron. Quote given: $5,900 (tokens $900, network + explorer $2,800, bridge $2,200). Starts after BID.
