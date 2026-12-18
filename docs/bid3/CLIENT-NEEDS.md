@@ -7,8 +7,8 @@
 | 3 | **Fee rule after the 500M cap**: what stakers/masternodes earn when block rewards end | Defines income after the cap (~50 years away, but must be stated) | `src/main.cpp` GetBlockValue / payments |
 | 4 | **Collateral pre-register window**: yes/no (e.g. 1 day = 1440 blocks before a phase change) | Lets owners prepare the next collateral early | `src/main.h` `BID_MN_PREREGISTER_BLOCKS` (now 0) |
 | 5 | **1-year collateral lock**: keep or remove | Old BID rule: collateral-sized outputs younger than 1 year can't be spent normally (from block 650,000) | `src/chainparams.cpp` `nCollateralMaturity*`, `src/wallet/wallet.cpp` |
-| 6 | **BID logo + splash image** (PNG/SVG, high resolution) | Wallet branding | `src/qt/blockidcoin/res/img/` |
-| 7 | **Chainnomy logo + link** | "Powered by Chainnomy" in wallets and footers | splash + about screens |
+| 6 | ~~BID logo + splash image~~ ✅ received 2026-12-18 | Wallet branding | done |
+| 7 | Chainnomy logo ✅ received · **link still needed** | "Powered by Chainnomy" in wallets and footers | splash + about screens |
 
 ## Ready message for the client
 > Hi, BID 3.0 core is almost done. To finish, please send:

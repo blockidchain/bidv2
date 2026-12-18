@@ -1,6 +1,6 @@
 # BID 3.0: status
 
-Last update: **2026-12-18**. Overall: **~65%** (coding almost done; waiting on client data + testing + release builds).
+Last update: **2026-12-18**. Overall: **~70%** (coding almost done; waiting on client data + testing + release builds).
 
 ## Steps
 | # | Step | State |
@@ -8,7 +8,7 @@ Last update: **2026-12-18**. Overall: **~65%** (coding almost done; waiting on c
 | 1 | Chain rules: rewards, 500M cap, premine + vesting, collateral phases, min stake, dev fee removed | ✅ Done |
 | 2 | Regtest testing | 🟡 Mostly. Premine, PoW, vesting lock, unlock spend, PoS, supply info pass. **Masternode payment test with 2 nodes not done** |
 | 3 | New genesis, network ID, ports, spork keys, testnet | ✅ Done (seed IPs missing) |
-| 4 | Wallet (Qt) | 🟡 Code done: v3.0.0, live price, electric blue theme + theme button, Coin Control by amount, collateral/min-stake info, "Powered by Chainnomy". **Logo, splash, Chainnomy logo missing** |
+| 4 | Wallet (Qt) | ✅ Code + branding done: v3.0.0, live price, electric blue theme + theme button, Coin Control by amount, collateral/min-stake info, **new BID logo/app icons (png/ico/icns), new splash with "Powered by Chainnomy"**. Not compiled yet |
 | 5 | Release builds Windows / Linux / Mac | ❌ Scripts written (`~/Sites/bid-build/release/`), not run yet |
 | 6 | Testnet run with real servers | ❌ |
 | 7 | Explorer + supply API (`supply-api.py`) on a server | ❌ API written, not deployed |
@@ -19,7 +19,7 @@ Last update: **2026-12-18**. Overall: **~65%** (coding almost done; waiting on c
 - **Run BUILD-TEST.md steps 1–3 to confirm they compile.**
 
 ## Missing
-**From the client** (details in CLIENT-NEEDS.md): vesting list · 3 seed IPs · fee rule after the cap · pre-register window yes/no · 1-year collateral lock keep/remove · BID logo + splash · Chainnomy logo + link.
+**From the client** (details in CLIENT-NEEDS.md): vesting list · 3 seed IPs · fee rule after the cap · pre-register window yes/no · 1-year collateral lock keep/remove · Chainnomy **link** (logos received 2026-12-18).
 
 **Our side**
 1. Compile + run the regtest test with the latest code
@@ -28,6 +28,11 @@ Last update: **2026-12-18**. Overall: **~65%** (coding almost done; waiting on c
 4. Release builds (Windows, Linux, Mac)
 5. Testnet on servers, explorer, supply API
 6. Put the client data into `src/chainparams.cpp` (vesting, seeds) and `src/main.h` (pre-register) when it arrives
+
+## Branding (2026-12-18)
+Client artwork is in `~/Sites/bid-build/brand/` (BID logo, splash, Chainnomy logo/banner/icon). `make_brand.py` regenerates every wallet image from it:
+`cd ~/Sites/bid-build/brand && python3 make_brand.py ~/Sites/blockidcoin` (then rebuild the icns with iconutil, see BUILD-TEST.md).
+Old `share/pixmaps/*.xpm` (Linux packaging only) still show the old logo.
 
 ## Next step
 Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
