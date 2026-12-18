@@ -80,6 +80,7 @@ struct VestingOutput {
     std::string address;
     CAmount nAmount;
     int nUnlockHeight;   // 0 = unlocked
+    std::string label;   // allocation and release, e.g. "Core team 2/10" (shown by getsupplyinfo)
 };
 
 struct Params {

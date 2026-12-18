@@ -18,9 +18,12 @@
 - No masternode paid that block → the staker gets the whole reward.
 - **Dev fee removed.**
 
-## Premine + vesting
-- Block 1 pays exactly the vesting table (address, amount, unlock height): **5,000,000 BID total**, checked by consensus (`bad-premine`).
-- Locked outputs can't be spent or staked before their unlock height (`bad-txns-vesting-locked`).
+## Premine + vesting (blockchain-enforced)
+- 5,000,000 BID in block 1, split into **6 allocation addresses**: Core team 40% (2,000,000) · Blockchain Support 30% (1,500,000) · Marketing & Publicity 13% (650,000) · Community growth 10% (500,000) · Partnerships 5% (250,000) · Advisors 2% (100,000).
+- Each allocation is **10 outputs**: 10% unlocked at launch, then 10% every year (525,600 blocks ≈ 365 days) → 60 outputs in block 1. Total unlocked at launch: 500,000; then +500,000 a year.
+- Block 1 must pay exactly this table (`bad-premine`). Spending a part before its unlock block is rejected by every node (`bad-txns-vesting-locked`); the wallet won't spend or stake it either.
+- `getsupplyinfo` shows `premine_txid`, each allocation (address, total, unlocked, locked, next unlock block + amount) and every output (txid:vout, unlock block, locked).
+- Supply API: `/api/supply`, `/api/supply/{total,circulating,max,locked}`, `/api/allocations`, `/api/vesting` (for the transparency dashboard).
 
 ## Masternodes
 - **Collateral by phase**: 10,000 BID in phase 0, +5,000 each phase, up to **75,000** (phase 13).

@@ -89,6 +89,34 @@ static const Checkpoints::CCheckpointData dataRegtest = {
     100};
 
 
+/**
+ * BID 3.0 premine: one address per allocation, each released in equal yearly parts.
+ * Part 1 is unlocked at launch, part k unlocks at block 1 + (k-1) * nPeriodBlocks.
+ * Every part is a separate output of block 1; consensus rejects spending it before its unlock block.
+ */
+struct VestingAllocation {
+    const char* label;
+    const char* address;
+    CAmount nTotal;
+};
+
+static std::vector<Consensus::VestingOutput> BuildVesting(const std::vector<VestingAllocation>& allocations, int nParts, int nPeriodBlocks)
+{
+    std::vector<Consensus::VestingOutput> out;
+    for (const VestingAllocation& a : allocations) {
+        const CAmount part = a.nTotal / nParts;
+        for (int k = 0; k < nParts; k++) {
+            const CAmount amount = (k == nParts - 1) ? a.nTotal - part * (nParts - 1) : part; // the last part takes any remainder
+            out.push_back({a.address, amount, k == 0 ? 0 : 1 + k * nPeriodBlocks,
+                           strprintf("%s %d/%d", a.label, k + 1, nParts)});
+        }
+    }
+    return out;
+}
+
+static const int BID_VESTING_PARTS = 10;              // 10% at launch, then 10% a year
+static const int BID_VESTING_YEAR_BLOCKS = 525600;    // 365 days of 60-second blocks
+
 class CMainParams : public CChainParams
 {
 public:
@@ -117,10 +145,16 @@ public:
         consensus.nProposalEstablishmentTime = 60 * 60 * 24;    // must be at least a day old to make it into a budget
         consensus.nStakeMinAge = 2 * 60 * 60;          // 2 hours
         consensus.nMinStakeAmount = 1000 * COIN;       // per stake input
-        // Premine vesting (block 1, total 5,000,000 BID): address, amount, unlock height (0 = unlocked).
-        // TODO before launch: the client's list. Block 1 cannot be mined while this is empty.
-        consensus.vVesting = {
-        };
+        // Premine 5,000,000 BID (block 1): 6 allocation addresses, 10% unlocked at launch, then 10% every year.
+        // TODO before launch: the client's 6 addresses. Block 1 cannot be mined while an address is empty.
+        consensus.vVesting = BuildVesting({
+            {"Core team",             "", 2000000 * COIN},   // 40%
+            {"Advisors",              "",  100000 * COIN},   //  2%
+            {"Marketing & Publicity", "",  650000 * COIN},   // 13%
+            {"Blockchain Support",    "", 1500000 * COIN},   // 30%
+            {"Community growth",      "",  500000 * COIN},   // 10%
+            {"Partnerships",          "",  250000 * COIN},   //  5%
+        }, BID_VESTING_PARTS, BID_VESTING_YEAR_BLOCKS);
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
@@ -226,12 +260,16 @@ public:
         consensus.nProposalEstablishmentTime = 60 * 60 * 24;    // must be at least a day old to make it into a budget
         consensus.nStakeMinAge = 2 * 60 * 60;
         consensus.nMinStakeAmount = 1000 * COIN;
-        // Testnet premine: test keys only (ask the dev team), 2M free, 2M at 3000, 1M at 6000
-        consensus.vVesting = {
-            {"XNtNmcA7Z8FTw5mmZvTzyobZjKMBmvgNT5", 2000000 * COIN, 0},
-            {"XPoAMeRkH5fczcWXGu4aG7wt6qWrRVrB24", 2000000 * COIN, 3000},
-            {"XJugdx1HHVgbGrUFSJDBqkjvDpSmVFGn84", 1000000 * COIN, 6000},
-        };
+        // Testnet premine: same 6 allocations as mainnet with test keys (~/Sites/bid-build/testnet-vesting-keys.txt),
+        // but a "year" is 1,440 blocks (one day) so the yearly releases can be tested.
+        consensus.vVesting = BuildVesting({
+            {"Core team",             "XQM7ju6vMPyuVkK9bg4XEGQyzoE4YS7wgX", 2000000 * COIN},
+            {"Advisors",              "XBPozgV8P4pT6DyE4TtSjqYUXWqj6cVRKe",  100000 * COIN},
+            {"Marketing & Publicity", "XZEcYCVus1Akqpyin6HLgRhmhpPnUjk3HG",  650000 * COIN},
+            {"Blockchain Support",    "XNbjv5gkjjDtH1xQ1gucykbpUXWmYCDuxo", 1500000 * COIN},
+            {"Community growth",      "XUvmTJvnJkH8WjEYMSrArEYycKHvcQPNFU",  500000 * COIN},
+            {"Partnerships",          "XPC2nAy6YRDdyagDiDSRGgnGDHSCJCi1PL",  250000 * COIN},
+        }, BID_VESTING_PARTS, 1440);
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;

@@ -163,7 +163,9 @@ UniValue getsupplyinfo(const UniValue& params, bool fHelp)
             "  \"totalsupply\": x.xxx,     (numeric) coins issued so far (premine + block rewards)\n"
             "  \"lockedvesting\": x.xxx,   (numeric) premine still locked by vesting\n"
             "  \"circulatingsupply\": x.xxx, (numeric) totalsupply - lockedvesting\n"
-            "  \"vesting\": [ {\"address\", \"amount\", \"unlockheight\", \"locked\"} ]\n"
+            "  \"premine_txid\": \"hex\",   (string) block 1 transaction holding every vesting output\n"
+            "  \"allocations\": [ {\"name\", \"address\", \"total\", \"unlocked\", \"locked\", \"nextunlockheight\", \"nextunlockamount\"} ]\n"
+            "  \"vesting\": [ {\"label\", \"address\", \"txid\", \"vout\", \"amount\", \"unlockheight\", \"locked\"} ]\n"
             "}\n"
             "\nExamples:\n" +
             HelpExampleCli("getsupplyinfo", "") + HelpExampleRpc("getsupplyinfo", ""));
@@ -178,15 +180,57 @@ UniValue getsupplyinfo(const UniValue& params, bool fHelp)
     ret.push_back(Pair("totalsupply", ValueFromAmount(total)));
     ret.push_back(Pair("lockedvesting", ValueFromAmount(locked)));
     ret.push_back(Pair("circulatingsupply", ValueFromAmount(total - locked)));
+    // block 1's coinbase holds the vesting outputs, in the order of the table
+    std::string premineTxid;
+    if (nHeight >= 1) {
+        CBlock block;
+        if (ReadBlockFromDisk(block, chainActive[1]) && !block.vtx.empty())
+            premineTxid = block.vtx[0].GetHash().GetHex();
+    }
+    ret.push_back(Pair("premine_txid", premineTxid));
+
+    // one entry per allocation (label without its " k/n" part), in table order
+    struct Alloc { std::string name, address; CAmount total = 0, unlocked = 0; int nextHeight = 0; CAmount nextAmount = 0; };
+    std::vector<Alloc> allocs;
     UniValue vesting(UniValue::VARR);
-    for (const Consensus::VestingOutput& v : Params().GetConsensus().vVesting) {
+    const std::vector<Consensus::VestingOutput>& table = Params().GetConsensus().vVesting;
+    for (size_t i = 0; i < table.size(); i++) {
+        const Consensus::VestingOutput& v = table[i];
+        const bool fLocked = v.nUnlockHeight > nHeight;
         UniValue o(UniValue::VOBJ);
+        o.push_back(Pair("label", v.label));
         o.push_back(Pair("address", v.address));
+        o.push_back(Pair("txid", premineTxid));
+        o.push_back(Pair("vout", (int)i));
         o.push_back(Pair("amount", ValueFromAmount(v.nAmount)));
         o.push_back(Pair("unlockheight", v.nUnlockHeight));
-        o.push_back(Pair("locked", v.nUnlockHeight > nHeight));
+        o.push_back(Pair("locked", fLocked));
         vesting.push_back(o);
+
+        const std::string name = v.label.substr(0, v.label.rfind(' ') == std::string::npos ? v.label.size() : v.label.rfind(' '));
+        if (allocs.empty() || allocs.back().name != name || allocs.back().address != v.address) {
+            allocs.emplace_back();
+            allocs.back().name = name;
+            allocs.back().address = v.address;
+        }
+        Alloc& a = allocs.back();
+        a.total += v.nAmount;
+        if (!fLocked) a.unlocked += v.nAmount;
+        else if (a.nextHeight == 0 || v.nUnlockHeight < a.nextHeight) { a.nextHeight = v.nUnlockHeight; a.nextAmount = v.nAmount; }
     }
+    UniValue allocations(UniValue::VARR);
+    for (const Alloc& a : allocs) {
+        UniValue o(UniValue::VOBJ);
+        o.push_back(Pair("name", a.name));
+        o.push_back(Pair("address", a.address));
+        o.push_back(Pair("total", ValueFromAmount(a.total)));
+        o.push_back(Pair("unlocked", ValueFromAmount(a.unlocked)));
+        o.push_back(Pair("locked", ValueFromAmount(a.total - a.unlocked)));
+        o.push_back(Pair("nextunlockheight", a.nextHeight));
+        o.push_back(Pair("nextunlockamount", ValueFromAmount(a.nextAmount)));
+        allocations.push_back(o);
+    }
+    ret.push_back(Pair("allocations", allocations));
     ret.push_back(Pair("vesting", vesting));
     return ret;
 }

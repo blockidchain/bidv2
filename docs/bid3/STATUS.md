@@ -34,6 +34,9 @@ Client artwork is in `~/Sites/bid-build/brand/` (BID logo, splash, Chainnomy log
 `cd ~/Sites/bid-build/brand && python3 make_brand.py ~/Sites/blockidcoin` (then rebuild the icns with iconutil, see BUILD-TEST.md).
 Old `share/pixmaps/*.xpm` (Linux packaging only) still show the old logo.
 
+## Vesting (2026-12-18)
+Allocation table + yearly releases coded (`BuildVesting` in chainparams.cpp). Mainnet only needs the 6 addresses. Testnet uses test keys in `~/Sites/bid-build/testnet-vesting-keys.txt` (secret: test only). `getsupplyinfo` + supply API expose allocations and vesting. **Next: transparency dashboard page (website + explorer).**
+
 ## Next step
 Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
 

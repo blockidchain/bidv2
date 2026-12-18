@@ -21,7 +21,15 @@ NavMenuWidget::NavMenuWidget(blockidcoinGUI *mainWindow, QWidget *parent) :
     setCssProperty(ui->imgLogo, "img-nav-logo");
 
     // App version
-    ui->labelVersion->setText(QString(tr("v%1")).arg(QString::fromStdString(FormatVersionFriendly())));
+    // Footer on every screen: version + "Powered by Chainnomy" (a link once CHAINNOMY_URL is set)
+    static const QString CHAINNOMY_URL = ""; // TODO: Chainnomy website from the client, e.g. "https://chainnomy.com"
+    const QString chainnomy = CHAINNOMY_URL.isEmpty() ? QString("Chainnomy")
+        : QString("<a href=\"%1\" style=\"color:#4CF0AA; text-decoration:none;\">Chainnomy</a>").arg(CHAINNOMY_URL);
+    ui->labelVersion->setTextFormat(Qt::RichText);
+    ui->labelVersion->setOpenExternalLinks(true);
+    ui->labelVersion->setAlignment(Qt::AlignCenter);
+    ui->labelVersion->setText(QString(tr("v%1")).arg(QString::fromStdString(FormatVersionFriendly()))
+        + QString("<br><span style=\"font-size:9px;\">") + tr("Powered by") + " " + chainnomy + "</span>");
     ui->labelVersion->setProperty("cssClass", "text-title-white");
 
     // Buttons
