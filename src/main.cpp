@@ -2295,6 +2295,21 @@ bool ConnectBlock(const CBlock& block, CValidationState& state, CBlockIndex* pin
                          REJECT_INVALID, "bad-cb-amount");
     }
 
+    // BID 3.0: a PoS block without a masternode payment may only mint the staker's share; the masternode share is
+    // not created (it is never issued later either: the issuance schedule and the 500M cap stay the same).
+    // A masternode payment is the coinstake's last output, of exactly the masternode amount, after the staker's output(s).
+    if (block.IsProofOfStake() && pindex->nHeight > Params().GetConsensus().height_last_PoW) {
+        const CAmount nBlockValue = GetBlockValue(pindex->nHeight);
+        const CAmount nMNShare = GetMasternodePayment(pindex->nHeight, nBlockValue);
+        const CTransaction& cs = block.vtx[1];
+        const bool fPaysMasternode = nMNShare > 0 && cs.vout.size() >= 3 && cs.vout.back().nValue == nMNShare;
+        if (!fPaysMasternode && nMint > nBlockValue - nMNShare) {
+            return state.DoS(100, error("ConnectBlock() : no masternode paid, staker minted %s (limit %s)",
+                                        FormatMoney(nMint), FormatMoney(nBlockValue - nMNShare)),
+                             REJECT_INVALID, "bad-cs-no-mn-share");
+        }
+    }
+
     // BID 3.0: block 1 must pay exactly the vesting table (addresses, amounts, order)
     if (pindex->nHeight == 1) {
         std::vector<CTxOut> premine;

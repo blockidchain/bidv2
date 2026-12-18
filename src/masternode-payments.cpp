@@ -322,7 +322,28 @@ void CMasternodePayments::FillBlockPayee(CMutableTransaction& txNew, int64_t nFe
     CAmount blockValue = GetBlockValue(pindexPrev->nHeight + 1);
     CAmount masternodePayment = GetMasternodePayment(pindexPrev->nHeight + 1, blockValue);
 
-    // No eligible masternode: no masternode output, the staker keeps the whole block reward.
+    // Take the masternode share out of the staker's outputs (vout[1..n]; vout[0] is the empty coinstake marker)
+    auto subtractFromStake = [&txNew, masternodePayment](unsigned int outputs) {
+        if (outputs == 1) {
+            txNew.vout[1].nValue -= masternodePayment;
+        } else if (outputs > 1) {
+            CAmount mnPaymentSplit = masternodePayment / outputs;
+            CAmount mnPaymentRemainder = masternodePayment - (mnPaymentSplit * outputs);
+            for (unsigned int j = 1; j <= outputs; j++) {
+                txNew.vout[j].nValue -= mnPaymentSplit;
+            }
+            // in case it's not an even division, take the last bit of dust from the last one
+            txNew.vout[outputs].nValue -= mnPaymentRemainder;
+        }
+    };
+
+    // BID 3.0: no eligible masternode → the masternode share is not created; the staker keeps only its own share
+    // (consensus rejects a block that mints more: "bad-cs-no-mn-share").
+    if (!hasPayment && masternodePayment > 0 && fProofOfStake) {
+        subtractFromStake(txNew.vout.size() - 1);
+        LogPrint(BCLog::MASTERNODE, "No masternode to pay: %s not created\n", FormatMoney(masternodePayment));
+    }
+
     if (hasPayment && masternodePayment > 0) {
         if (fProofOfStake) {
             /**For Proof Of Stake vout[0] must be null
@@ -336,20 +357,7 @@ void CMasternodePayments::FillBlockPayee(CMutableTransaction& txNew, int64_t nFe
             txNew.vout[i].nValue = masternodePayment;
 
             //subtract mn payment from the stake reward
-            if (i == 2) {
-                // Majority of cases; do it quick and move on
-                txNew.vout[i - 1].nValue -= masternodePayment;
-            } else if (i > 2) {
-                // special case, stake is split between (i-1) outputs
-                unsigned int outputs = i-1;
-                CAmount mnPaymentSplit = masternodePayment / outputs;
-                CAmount mnPaymentRemainder = masternodePayment - (mnPaymentSplit * outputs);
-                for (unsigned int j=1; j<=outputs; j++) {
-                    txNew.vout[j].nValue -= mnPaymentSplit;
-                }
-                // in case it's not an even division, take the last bit of dust from the last one
-                txNew.vout[outputs].nValue -= mnPaymentRemainder;
-            }
+            subtractFromStake(i - 1);
         } else {
             txNew.vout.resize(2);
             txNew.vout[1].scriptPubKey = payee;

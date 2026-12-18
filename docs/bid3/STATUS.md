@@ -37,6 +37,9 @@ Old `share/pixmaps/*.xpm` (Linux packaging only) still show the old logo.
 ## Vesting (2026-12-18)
 Allocation table + yearly releases coded (`BuildVesting` in chainparams.cpp). Mainnet only needs the 6 addresses. Testnet uses test keys in `~/Sites/bid-build/testnet-vesting-keys.txt` (secret: test only). `getsupplyinfo` + supply API expose allocations and vesting. **Next: transparency dashboard page (website + explorer).**
 
+## No-masternode rule (2026-12-18)
+Coded: no masternode paid → MN share not created (`masternode-payments.cpp` FillBlockPayee + `main.cpp` ConnectBlock `bad-cs-no-mn-share`); `getsupplyinfo` totalsupply now = real coins (nMoneySupply). `test_regtest.sh` prints the gap (should be PoS blocks × 9.25). Not compiled yet.
+
 ## Next step
 Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
 

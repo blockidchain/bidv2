@@ -18,6 +18,9 @@ Don't change these without the client's OK. Add new ones with a date.
 | 2026-12 | "Powered by Chainnomy" in the wallets (logo + link to come) |
 | 2026-12-18 | Premine split into 6 allocations (40/2/13/30/10/5 %), each on its own address; 10% unlocked at launch, then 10% a year (525,600 blocks), enforced by consensus |
 | 2026-12-18 | Testnet: same allocations with test keys, "year" = 1,440 blocks so releases can be tested |
+| 2026-12-18 | No masternode for a block → masternode share not created (client: "zero reward or not created") |
+| 2026-12-18 | Keep the 1-year collateral lock (client). **Open:** conflicts with collateral rising every ~35 days; proposed: lock 1 year but allow moving at a phase change. Also 262,800 blocks = 6 months at 60 s, needs 525,600 |
+| 2026-12-18 | Fees after the cap: masternodes 60%, stakers 20%, team wallet 20% (client). **Open:** which team address; only after the cap or from launch |
 | 2026-12 | Source stays private until the PoW phase ends; pushed only to the private repo `mahadi0406/blockidcoin-core` |
 
 ## Open (waiting on the client)

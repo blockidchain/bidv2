@@ -2,11 +2,11 @@
 
 | # | Item | Why it's needed | Where it goes |
 |---|---|---|---|
-| 1 | **6 allocation addresses** (Core team, Advisors, Marketing & Publicity, Blockchain Support, Community growth, Partnerships). Amounts and yearly schedule are already coded | **Mainnet can't mine block 1 without them** | `src/chainparams.cpp` → mainnet `BuildVesting({...})`, the empty `""` fields |
+| 1 | **6 allocation addresses** (client wants the 3.0 wallet first; same address format as the old BID wallet, so the old wallet works too) (Core team, Advisors, Marketing & Publicity, Blockchain Support, Community growth, Partnerships). Amounts and yearly schedule are already coded | **Mainnet can't mine block 1 without them** | `src/chainparams.cpp` → mainnet `BuildVesting({...})`, the empty `""` fields |
 | 2 | **3 seed node server IPs** (VPS, open port 8351) | New wallets find the network through them | `src/chainparams.cpp` → `vSeeds` (+ `chainparamsseeds.h`) |
-| 3 | **Fee rule after the 500M cap**: what stakers/masternodes earn when block rewards end | Defines income after the cap (~50 years away, but must be stated) | `src/main.cpp` GetBlockValue / payments |
+| 3 | Fee rule after the cap ✅ 60% MN / 20% stakers / 20% team. **Still need:** team address + only after cap or from launch? | Not coded yet | `src/main.cpp`, `masternode-payments.cpp` |
 | 4 | **Collateral pre-register window**: yes/no (e.g. 1 day = 1440 blocks before a phase change) | Lets owners prepare the next collateral early | `src/main.h` `BID_MN_PREREGISTER_BLOCKS` (now 0) |
-| 5 | **1-year collateral lock**: keep or remove | Old BID rule: collateral-sized outputs younger than 1 year can't be spent normally (from block 650,000) | `src/chainparams.cpp` `nCollateralMaturity*`, `src/wallet/wallet.cpp` |
+| 5 | 1-year collateral lock: client says **keep**. **Need OK** on: allow moving at a phase change (else owners can't upgrade collateral every ~35 days) | Not changed yet | `src/chainparams.cpp` `nCollateralMaturity*`, `src/wallet/wallet.cpp` |
 | 6 | ~~BID logo + splash image~~ ✅ received 2026-12-18 | Wallet branding | done |
 | 7 | Chainnomy logo ✅ received · **link still needed** (footer is ready: set `CHAINNOMY_URL` in `navmenuwidget.cpp`) | "Powered by Chainnomy" in wallets and footers | splash + about screens |
 

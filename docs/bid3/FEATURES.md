@@ -15,7 +15,8 @@
 | each next phase (50,000 blocks ≈ 35 days) | +5% | +0.5% | rest |
 | Phase 13 (650,001 → cap) | 18.85649142 | 0.80023965 | 18.05625177 |
 
-- No masternode paid that block → the staker gets the whole reward.
+- No masternode paid that block → **the masternode share is not created**; the staker gets only its own share. Consensus rejects a block that mints more (`bad-cs-no-mn-share`). Unminted shares are never issued later, so real supply can end below 500M.
+- `getsupplyinfo`: `totalsupply` = coins that really exist; `scheduledissuance` = what the schedule allowed so far.
 - **Dev fee removed.**
 
 ## Premine + vesting (blockchain-enforced)

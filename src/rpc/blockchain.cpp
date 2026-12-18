@@ -160,7 +160,8 @@ UniValue getsupplyinfo(const UniValue& params, bool fHelp)
             "{\n"
             "  \"height\": n,              (numeric) current block height\n"
             "  \"maxsupply\": x.xxx,       (numeric) lifetime issuance cap\n"
-            "  \"totalsupply\": x.xxx,     (numeric) coins issued so far (premine + block rewards)\n"
+            "  \"totalsupply\": x.xxx,     (numeric) coins that exist now (premine + rewards actually created, minus burned fees)\n"
+            "  \"scheduledissuance\": x.xxx, (numeric) issuance allowed by the schedule so far (masternode shares not created are never issued later)\n"
             "  \"lockedvesting\": x.xxx,   (numeric) premine still locked by vesting\n"
             "  \"circulatingsupply\": x.xxx, (numeric) totalsupply - lockedvesting\n"
             "  \"premine_txid\": \"hex\",   (string) block 1 transaction holding every vesting output\n"
@@ -172,12 +173,13 @@ UniValue getsupplyinfo(const UniValue& params, bool fHelp)
 
     LOCK(cs_main);
     const int nHeight = chainActive.Height();
-    const CAmount total = GetBIDIssuedThrough(nHeight);
+    const CAmount total = nMoneySupply; // real coins on chain: unpaid masternode shares were never created
     const CAmount locked = GetVestingLocked(nHeight);
     UniValue ret(UniValue::VOBJ);
     ret.push_back(Pair("height", nHeight));
     ret.push_back(Pair("maxsupply", ValueFromAmount(Params().GetConsensus().nMaxMoneyOut)));
     ret.push_back(Pair("totalsupply", ValueFromAmount(total)));
+    ret.push_back(Pair("scheduledissuance", ValueFromAmount(GetBIDIssuedThrough(nHeight))));
     ret.push_back(Pair("lockedvesting", ValueFromAmount(locked)));
     ret.push_back(Pair("circulatingsupply", ValueFromAmount(total - locked)));
     // block 1's coinbase holds the vesting outputs, in the order of the table
