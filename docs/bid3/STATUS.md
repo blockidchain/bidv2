@@ -40,6 +40,9 @@ Allocation table + yearly releases coded (`BuildVesting` in chainparams.cpp). Ma
 ## No-masternode rule (2026-12-18)
 Coded: no masternode paid → MN share not created (`masternode-payments.cpp` FillBlockPayee + `main.cpp` ConnectBlock `bad-cs-no-mn-share`); `getsupplyinfo` totalsupply now = real coins (nMoneySupply). `test_regtest.sh` prints the gap (should be PoS blocks × 9.25). Not compiled yet.
 
+## Seeds + collateral lock (2026-12-18)
+Seed IPs in vSeeds + fixed seeds (mainnet 8351, testnet 18351). 1-year lock: 525,600 blocks from launch (wallet rule, not consensus). Note: the Advisors launch part is 10,000 BID = phase-0 collateral, so the wallet treats it as collateral-sized until phase 1.
+
 ## Next step
 Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
 

@@ -161,8 +161,11 @@ public:
         consensus.nTargetSpacing = 1 * 60;
         consensus.nTimeSlotLength = 15;
         // timelock after last collateral change
-        consensus.nCollateralMaturityEnforcementHeight = 650000;
-        consensus.nCollateralMaturity = 262800; // 1 year
+        // 1-year collateral lock (kept, client 2026-12-18): an output of the masternode collateral amount can't be
+        // spent normally for 525,600 blocks (365 days). After a phase change the old amount is no longer collateral
+        // (50-block grace), so it unlocks and the owner can move to the new collateral.
+        consensus.nCollateralMaturityEnforcementHeight = 0;
+        consensus.nCollateralMaturity = 525600;
 				
         // spork keys
         // BID 3.0: new spork key, old keys no longer accepted (private key kept off the repo)
@@ -198,10 +201,10 @@ public:
         pchMessageStart[3] = 0xe5;
         nDefaultPort = 8351;
 
-        // BID 3.0 seed nodes (3 servers, filled before launch)
-        // vSeeds.push_back(CDNSSeedData("seed1", "x.x.x.x"));
-        // vSeeds.push_back(CDNSSeedData("seed2", "x.x.x.x"));
-        // vSeeds.push_back(CDNSSeedData("seed3", "x.x.x.x"));
+        // BID 3.0 seed nodes (BSEED-01..03), also in chainparamsseeds.h as fixed seeds
+        vSeeds.push_back(CDNSSeedData("bseed-01", "155.138.149.22"));
+        vSeeds.push_back(CDNSSeedData("bseed-02", "199.247.1.227"));
+        vSeeds.push_back(CDNSSeedData("bseed-03", "104.156.233.29"));
 
         // Note that of those with the service bits flag, most only support a subset of possible options
 
@@ -276,8 +279,8 @@ public:
         consensus.nTargetSpacing = 1 * 60;
         consensus.nTimeSlotLength = 15;
         // timelock after last collateral change
-        consensus.nCollateralMaturityEnforcementHeight = 650000;
-        consensus.nCollateralMaturity = 262800; // 1 year
+        consensus.nCollateralMaturityEnforcementHeight = 0;
+        consensus.nCollateralMaturity = 1440; // testnet: 1 day stands for 1 year (like the vesting releases)
 
         // spork keys
         consensus.strSporkPubKey = "04f002e7dda3ce17af05d3d3e8a3439360e6322d2384a7bdc6cd218cb7c3255b49c3ec3970c2a421831013edb937b48559769c3dcd239a9dabb1fc91041a9c3ddc";
