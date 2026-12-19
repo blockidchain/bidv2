@@ -25,6 +25,7 @@ Last update: 2026-12-19. Launch: **Dec 25, 2026**.
 | Reward math (exactly 500M) | ✅ Pass |
 | 2-node masternode test (paid every PoS block) | ✅ Pass (bug from BID 2.0 fixed) |
 | Supply API script (`supply-api.py`) | ✅ Written |
+| Smart masternode monitor + scam warning (wallet) | ✅ Added + tested |
 
 ## 3. Missing ❌
 **Our side**
@@ -38,6 +39,8 @@ Last update: 2026-12-19. Launch: **Dec 25, 2026**.
 1. 6 allocation addresses (Core team, Advisors, Marketing, Blockchain Support, Community, Partnerships).
 2. Chainnomy website link.
 3. Fee split 60/20/20 after the cap: team address, and from launch or after the cap?
+4. SSH access to the 4 servers + explorer domain (by Dec 21).
+5. Optional: known scam addresses for the wallet's scam list.
 
 ## 4. What we add when the client replies
 | Client sends | We put it in |
@@ -79,7 +82,6 @@ Each server: Ubuntu, SSH keys only, firewall open for port 8351 (P2P).
 - Source code on GitHub.
 
 ## 8. After launch (Phase 2, quoted separately: $4,000)
-1. AI masternode monitor (~1 week)
-2. AI scam warning (~1–2 weeks)
-3. AI wallet assistant (~2 weeks)
-4. ID/KYC + AI ID check (~3–4 weeks)
+(Masternode monitor + scam warning already added in 3.0.)
+1. AI wallet assistant (~2 weeks)
+2. ID/KYC + AI ID check (~3–4 weeks)
