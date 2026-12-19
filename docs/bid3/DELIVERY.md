@@ -36,10 +36,10 @@ Last update: 2026-12-19. Launch: **Dec 25, 2026**.
 5. Transparency dashboard page (website).
 
 **From the client**
-1. 6 allocation addresses (Core team, Advisors, Marketing, Blockchain Support, Community, Partnerships).
-2. Chainnomy website link.
-3. Fee split 60/20/20 after the cap: team address, and from launch or after the cap?
-4. SSH access to the 4 servers + explorer domain (by Dec 21).
+1. 6 allocation addresses (client generates them in the Windows wallet we sent).
+2. ~~Chainnomy link~~ ✅ https://chainnomy.com (added).
+3. Fee split 60% MN / 20% stakers / 20% team **from launch** ✅. Still need: team address.
+4. ~~Explorer domain~~ ✅ bidexplorer.chainnomy.com → 104.238.176.248 (SSH access already provided).
 5. Optional: known scam addresses for the wallet's scam list.
 
 ## 4. What we add when the client replies
@@ -56,7 +56,7 @@ Then: rebuild → test → release builds again.
 | Seed node 1 | BSEED-01 · 155.138.149.22 |
 | Seed node 2 | BSEED-02 · 199.247.1.227 |
 | Seed node 3 | BSEED-03 · 104.156.233.29 |
-| Explorer + supply API + binaries | SBE-BINARY-SERVER · 104.238.176.248 |
+| Explorer + supply API + binaries | SBE-BINARY-SERVER · 104.238.176.248 · bidexplorer.chainnomy.com |
 | Exchange wallet | Existing Sharesbits wallet server |
 | Source code | GitHub (private): mahadi0406/blockidcoin-core |
 | Wallet downloads | GitHub Releases or the BID website |

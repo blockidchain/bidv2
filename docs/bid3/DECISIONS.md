@@ -28,3 +28,4 @@ Don't change these without the client's OK. Add new ones with a date.
 - 1-year collateral lock (keep/remove)
 - Income after the 500M cap (fees)
 - Vesting list, seed IPs, logo/splash, Chainnomy assets
+| 2026-12-19 | Fee split 60% MN / 20% stakers / 20% team applies **from launch** (client). Chainnomy link https://chainnomy.com. Explorer domain bidexplorer.chainnomy.com. Team address still open |

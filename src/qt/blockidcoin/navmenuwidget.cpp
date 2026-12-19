@@ -22,7 +22,7 @@ NavMenuWidget::NavMenuWidget(blockidcoinGUI *mainWindow, QWidget *parent) :
 
     // App version
     // Footer on every screen: version + "Powered by Chainnomy" (a link once CHAINNOMY_URL is set)
-    static const QString CHAINNOMY_URL = ""; // TODO: Chainnomy website from the client, e.g. "https://chainnomy.com"
+    static const QString CHAINNOMY_URL = "https://chainnomy.com";
     const QString chainnomy = CHAINNOMY_URL.isEmpty() ? QString("Chainnomy")
         : QString("<a href=\"%1\" style=\"color:#4CF0AA; text-decoration:none;\">Chainnomy</a>").arg(CHAINNOMY_URL);
     ui->labelVersion->setTextFormat(Qt::RichText);
