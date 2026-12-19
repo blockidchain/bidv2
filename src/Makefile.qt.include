@@ -259,6 +259,8 @@ BITCOIN_QT_H = \
   qt/blockidcoin/sendchangeaddressdialog.h \
   qt/blockidcoin/sendmultirow.h \
   qt/blockidcoin/send.h \
+  qt/blockidcoin/sendguard.h \
+  qt/blockidcoin/mnmonitor.h \
   qt/blockidcoin/addnewaddressdialog.h \
   qt/blockidcoin/addnewcontactdialog.h \
   qt/blockidcoin/requestdialog.h \
@@ -575,6 +577,8 @@ BITCOIN_QT_WALLET_CPP = \
   qt/blockidcoin/sendchangeaddressdialog.cpp \
   qt/blockidcoin/sendmultirow.cpp \
   qt/blockidcoin/send.cpp \
+  qt/blockidcoin/sendguard.cpp \
+  qt/blockidcoin/mnmonitor.cpp \
   qt/blockidcoin/addnewaddressdialog.cpp \
   qt/blockidcoin/addnewcontactdialog.cpp \
   qt/blockidcoin/requestdialog.cpp \

@@ -43,6 +43,11 @@ Coded: no masternode paid → MN share not created (`masternode-payments.cpp` Fi
 ## Seeds + collateral lock (2026-12-18)
 Seed IPs in vSeeds + fixed seeds (mainnet 8351, testnet 18351). 1-year lock: 525,600 blocks from launch (wallet rule, not consensus). Note: the Advisors launch part is 10,000 BID = phase-0 collateral, so the wallet treats it as collateral-sized until phase 1.
 
+## Smart features (2026-12-19, wallet only, no consensus change)
+- **Masternode monitor** (`qt/blockidcoin/mnmonitor.*`): every minute checks this wallet's masternodes; popup when one is offline / not ENABLED, has not pinged for 40+ min (dropped at 120), or its collateral won't match the next phase within ~1 day. Tested in the GUI.
+- **Scam warning** (`qt/blockidcoin/sendguard.*`): risk score before the confirm screen: scam list (built-in + `<datadir>/scam-addresses.txt`) +100, look-alike of a used address +60, never-used address +25, >50%/>90% of balance +20/+35. 30+ asks "Send anyway?". Tested in the GUI (HIGH risk, cancel works).
+- Rule-based (no AI model inside the wallet). The built-in scam list is empty: the team fills `BUILTIN_SCAM_ADDRESSES`.
+
 ## Next step
 Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
 

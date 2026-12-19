@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "qt/blockidcoin/send.h"
+#include "qt/blockidcoin/sendguard.h"
 #include "qt/blockidcoin/forms/ui_send.h"
 #include "qt/blockidcoin/addnewcontactdialog.h"
 #include "qt/blockidcoin/qtutils.h"
@@ -368,6 +369,14 @@ bool SendWidget::send(QList<SendCoinsRecipient> recipients)
 
     if (prepareStatus.status != WalletModel::OK) {
         inform(tr("Cannot create transaction."));
+        return false;
+    }
+
+    // Smart scam warning: check the payment before the confirm screen
+    const SendRisk risk = SendGuard::check(recipients, walletModel->getBalance());
+    if (risk.warn() && !ask(tr("Scam check: %1 risk").arg(risk.level()),
+            risk.reasons.join("\n\n") + "\n\n" + tr("Send anyway?"))) {
+        inform(tr("Payment cancelled"));
         return false;
     }
 

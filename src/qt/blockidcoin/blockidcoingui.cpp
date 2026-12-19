@@ -623,6 +623,17 @@ bool blockidcoinGUI::addWallet(const QString& name, WalletModel* walletModel)
     connect(coldStakingWidget, &ColdStakingWidget::message, this, &blockidcoinGUI::message);
     connect(topBar, &TopBar::message, this, &blockidcoinGUI::message);
     connect(sendWidget, &SendWidget::message,this, &blockidcoinGUI::message);
+
+    // Smart masternode monitor: warn before a node stops earning (desktop notice + in-app message)
+    if (!mnMonitorTimer) {
+        mnMonitorTimer = new QTimer(this);
+        connect(mnMonitorTimer, &QTimer::timeout, [this]() {
+            for (const QString& alert : mnMonitor.check()) {
+                message(tr("Masternode monitor"), alert, CClientUIInterface::ICON_WARNING | CClientUIInterface::MODAL);
+            }
+        });
+        mnMonitorTimer->start(60 * 1000);
+    }
     connect(receiveWidget, &ReceiveWidget::message,this, &blockidcoinGUI::message);
     connect(addressesWidget, &AddressesWidget::message,this, &blockidcoinGUI::message);
     connect(settingsWidget, &SettingsWidget::message, this, &blockidcoinGUI::message);

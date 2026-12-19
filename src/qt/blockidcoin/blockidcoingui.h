@@ -16,6 +16,8 @@
 #include <QLabel>
 
 #include "qt/blockidcoin/navmenuwidget.h"
+#include "qt/blockidcoin/mnmonitor.h"
+#include <QTimer>
 #include "qt/blockidcoin/topbar.h"
 #include "qt/blockidcoin/dashboardwidget.h"
 #include "qt/blockidcoin/send.h"
@@ -143,6 +145,9 @@ private:
     QSystemTrayIcon* trayIcon = nullptr;
     QMenu* trayIconMenu = nullptr;
     Notificator* notificator = nullptr;
+    // smart masternode monitor (checks this wallet's masternodes every minute)
+    MnMonitor mnMonitor;
+    QTimer* mnMonitorTimer = nullptr;
 
     QLabel *op = nullptr;
     bool opEnabled = false;
