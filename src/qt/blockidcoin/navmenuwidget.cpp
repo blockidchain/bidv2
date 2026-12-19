@@ -29,7 +29,7 @@ NavMenuWidget::NavMenuWidget(blockidcoinGUI *mainWindow, QWidget *parent) :
     ui->labelVersion->setOpenExternalLinks(true);
     ui->labelVersion->setAlignment(Qt::AlignCenter);
     ui->labelVersion->setText(QString(tr("v%1")).arg(QString::fromStdString(FormatVersionFriendly()))
-        + QString("<br><span style=\"font-size:9px;\">") + tr("Powered by") + " " + chainnomy + "</span>");
+        + QString("<br><span style=\"font-size:9px;\">") + tr("Powered by") + "<br>" + chainnomy + "</span>");
     ui->labelVersion->setProperty("cssClass", "text-title-white");
 
     // Buttons

@@ -60,6 +60,11 @@ HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH*/
     background-color: qlineargradient(y1:0, y2: 1, stop: 0.75 #070606, stop: 1 #004488);
 }
 
+QPushButton[cssClass="img-nav-logo"] {
+    qproperty-icon: url("://img-nav-logo");
+    qproperty-iconSize: 70px 86px;
+}
+
 QPushButton[cssClass="img-nav-logo-blockidcoin"] {
     qproperty-icon: url("://img-nav-logo-blockidcoin");
     qproperty-iconSize: 49px 60px;

@@ -739,7 +739,7 @@
                      <enum>Qt::NoFocus</enum>
                     </property>
                     <property name="text">
-                     <string>Masternodes &amp;&amp; POS</string>
+                     <string>MN &amp;&amp; PoS</string>
                     </property>
                     <property name="checkable">
                      <bool>true</bool>
@@ -1115,7 +1115,7 @@
                    </size>
                   </property>
                   <property name="text">
-                   <string>What is a Masternodes &amp; POS?</string>
+                   <string>What are Masternodes &amp; PoS?</string>
                   </property>
                  </widget>
                 </item>
@@ -1138,7 +1138,7 @@
                 <item>
                  <widget class="QLabel" name="labelMessage4">
                   <property name="text">
-                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This is an instruments for investing and having passive income of Blockidcoin. Blockidcoin used as main active in our P2P platform to pay service fees.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Run a masternode or stake your BID to earn passive income. BID is also used to pay service fees on our P2P platform.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignCenter</set>
