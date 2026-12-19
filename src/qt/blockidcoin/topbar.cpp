@@ -22,8 +22,11 @@
 #include "guiinterface.h"
 
 #include "masternode-sync.h"
+#include "main.h"
+#include "chainparams.h"
 #include "wallet/wallet.h"
 
+#include <QGridLayout>
 #include <QPixmap>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -64,15 +67,15 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
 
     // BID 3.0: live price under the balance. Every 5 minutes; off with -showprice=0, and off by default behind a proxy / Tor.
     if (GetBoolArg("-showprice", !(mapArgs.count("-proxy") || mapArgs.count("-onion")))) {
-        labelPrice = new QLabel(this);
+        labelPrice = new QLabel(this); // placed in the network info grid (the balance column has no room: top bar is 200 px)
         setCssProperty(labelPrice, "amount-small-topbar");
-        ui->verticalLayout_2->addWidget(labelPrice);
         priceNam = new QNetworkAccessManager(this);
         timerPrice = new QTimer(this);
         connect(timerPrice, &QTimer::timeout, this, &TopBar::fetchPrice);
         timerPrice->start(5 * 60 * 1000);
         QTimer::singleShot(3000, this, &TopBar::fetchPrice);
     }
+    createNetInfo();
 
     // Progress Sync
     progressBar = new QProgressBar(ui->layoutSync);
@@ -445,6 +448,8 @@ void TopBar::setNumBlocks(int count)
     if (!clientModel)
         return;
 
+    updateNetInfo(count);
+
     // Acquire current block source
     enum BlockSource blockSource = clientModel->getBlockSource();
     std::string text = "";
@@ -650,7 +655,7 @@ void TopBar::updateBalances(const CAmount& balance, const CAmount& unconfirmedBa
     if (walletModel) {
         nLockedBalance = walletModel->getLockedBalance();
     }
-    ui->labelTitle1->setText(nLockedBalance > 0 ? tr("Available (Locked included)") : tr("Available"));
+    availableTitle = nLockedBalance > 0 ? tr("Available (Locked included)") : tr("Available"); // shown by showPrice() below
 
     // BID Total
     QString totalBID = GUIUtil::formatBalance(balance, nDisplayUnit);
@@ -711,20 +716,20 @@ void TopBar::fetchPriceFallback()
 
 void TopBar::showPrice()
 {
-    if (!labelPrice) return;
-    if (bidPriceUsd <= 0) {
-        labelPrice->setText("");
+    if (!labelPrice || bidPriceUsd <= 0) {
+        if (labelPrice) labelPrice->setText("-");
+        ui->labelTitle1->setText(availableTitle);
         return;
     }
     const double value = bidPriceUsd * (double)lastTotalBalance / COIN;
-    labelPrice->setText(tr("1 BID = $%1   (≈ $%2)")
-                        .arg(QString::number(bidPriceUsd, 'f', bidPriceUsd < 1 ? 6 : 4))
-                        .arg(QString::number(value, 'f', 2)));
+    labelPrice->setText("$" + QString::number(bidPriceUsd, 'f', bidPriceUsd < 1 ? 6 : 4));
+    ui->labelTitle1->setText(availableTitle + "   ≈ $" + QLocale(QLocale::English).toString(value, 'f', 2));
 }
 
 void TopBar::resizeEvent(QResizeEvent *event)
 {
     if (lockUnlockWidget && lockUnlockWidget->isVisible()) lockDropdownMouseLeave();
+    if (netInfo) netInfo->setVisible(width() >= 1050); // hide on small windows so the balances keep their room
     QWidget::resizeEvent(event);
 }
 
@@ -786,3 +791,87 @@ void TopBar::onError(QString error, int type)
         warn(tr("Upgrade Wallet Error"), error);
     }
 }
+
+// ---- BID 3.0: network info (blank area left of the QR button) ----
+
+// same number style and unit as the balances (e.g. "10,000 BID", "0.75 tBID" on testnet)
+static QString formatBID(CAmount v)
+{
+    return BitcoinUnits::format(BitcoinUnits::BID, v, false, BitcoinUnits::separatorAlways, true) + " " + BitcoinUnits::name(BitcoinUnits::BID);
+}
+
+void TopBar::createNetInfo()
+{
+    netInfo = new QWidget(this);
+    QGridLayout* grid = new QGridLayout(netInfo);
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(32);
+    grid->setVerticalSpacing(0);
+
+    QFont light;
+    light.setWeight(QFont::Light);
+    const QStringList titles = {tr("Staking reward"), tr("Masternode reward"), tr("MN collateral"),
+                                tr("Collateral change in"), tr("Block height")};
+    QLabel** values[] = {&lblStakeReward, &lblMnReward, &lblCollateral, &lblBlocksLeft, &lblHeight};
+    // 3 columns x 2 rows (title above value): rewards | collateral | height
+    const int pos[][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}, {0, 2}}; // {row, column}
+    for (int i = 0; i < titles.size(); i++) {
+        QLabel* t = new QLabel(titles[i], netInfo);
+        setCssProperty(t, "text-title-topbar");
+        t->setFont(light);
+        *values[i] = new QLabel("-", netInfo);
+        setCssProperty(*values[i], "amount-small-topbar");
+        grid->addWidget(t, pos[i][0] * 2, pos[i][1]);
+        grid->addWidget(*values[i], pos[i][0] * 2 + 1, pos[i][1]);
+    }
+    if (labelPrice) { // 6th cell: live BID price
+        QLabel* t = new QLabel(tr("BID price"), netInfo);
+        setCssProperty(t, "text-title-topbar");
+        t->setFont(light);
+        labelPrice->setParent(netInfo);
+        labelPrice->setText("-");
+        grid->addWidget(t, 2, 2);
+        grid->addWidget(labelPrice, 3, 2);
+    }
+    grid->setRowMinimumHeight(1, 34); // small gap between the two rows
+    lblStakeReward->setToolTip(tr("Reward for each block you stake (per block, this phase)"));
+    lblMnReward->setToolTip(tr("Reward paid to a masternode for each block (only created when a masternode is online)"));
+    lblCollateral->setToolTip(tr("Collateral needed for a new masternode now"));
+    lblBlocksLeft->setToolTip(tr("Blocks left until the masternode collateral goes up (about 1 block per minute)"));
+
+    // botton_container: [balances] [spacer] [QR] -> [balances] [gap] [network info] [spacer] [QR]
+    ui->botton_container->insertSpacing(1, 30);
+    ui->botton_container->insertWidget(2, netInfo, 0, Qt::AlignVCenter);
+}
+
+void TopBar::updateNetInfo(int height)
+{
+    if (!netInfo) return;
+    const int next = height + 1; // the block being staked next
+    const int lastPoW = Params().GetConsensus().height_last_PoW;
+
+    if (next <= lastPoW) {
+        lblStakeReward->setText(tr("from block %1").arg(lastPoW + 1));
+        lblMnReward->setText(tr("from block %1").arg(lastPoW + 1));
+    } else {
+        const CAmount value = GetBlockValue(next);
+        const CAmount mn = GetMasternodePayment(next, value);
+        lblStakeReward->setText(formatBID(value - mn));
+        lblMnReward->setText(formatBID(mn));
+    }
+
+    lblCollateral->setText(QLocale(QLocale::English).toString((qlonglong)GetMNCollateral(next)) + " " + BitcoinUnits::name(BitcoinUnits::BID));
+
+    const int phase = GetBIDPhase(next);
+    if (phase >= BID_LAST_PHASE) {
+        lblBlocksLeft->setText(tr("none (final)"));
+    } else {
+        const int changeAt = (phase + 1) * BID_PHASE_BLOCKS + 1;
+        lblBlocksLeft->setText(tr("%1 blocks").arg(QLocale(QLocale::English).toString(changeAt - next)));
+        lblBlocksLeft->setToolTip(tr("At block %1 the collateral becomes %2")
+                                      .arg(changeAt).arg(QLocale(QLocale::English).toString((qlonglong)GetMNCollateral(changeAt)) + " " + BitcoinUnits::name(BitcoinUnits::BID)));
+    }
+
+    lblHeight->setText(QLocale(QLocale::English).toString(height));
+}
+

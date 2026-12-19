@@ -93,9 +93,20 @@ private:
     QLabel* labelPrice = nullptr;
     double bidPriceUsd = -1;
     CAmount lastTotalBalance = 0;
+    QString availableTitle = tr("Available");
     void fetchPrice();
     void fetchPriceFallback();
     void showPrice();
+
+    // BID 3.0: network info in the top bar (rewards, collateral, blocks to the next collateral change, height)
+    QWidget* netInfo = nullptr;
+    QLabel* lblStakeReward = nullptr;
+    QLabel* lblMnReward = nullptr;
+    QLabel* lblCollateral = nullptr;
+    QLabel* lblBlocksLeft = nullptr;
+    QLabel* lblHeight = nullptr;
+    void createNetInfo();
+    void updateNetInfo(int height);
 };
 
 #endif // TOPBAR_H
