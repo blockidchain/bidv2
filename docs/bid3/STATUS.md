@@ -1,12 +1,12 @@
 # BID 3.0: status
 
-Last update: **2026-12-19**. Overall: **~75%** (coding almost done; waiting on client data + testing + release builds).
+Last update: **2026-12-19**. Overall: **~80%** (coding almost done; waiting on client data + testing + release builds).
 
 ## Steps
 | # | Step | State |
 |---|---|---|
 | 1 | Chain rules: rewards, 500M cap, premine + vesting, collateral phases, min stake, dev fee removed | ✅ Done |
-| 2 | Regtest testing | 🟡 Mostly. 2026-12-19 build OK + full regtest pass: premine, PoW 250, vesting lock until 400 then spendable, 150 PoS blocks, no-MN gap = PoS blocks × 9.25 exact. **Masternode payment test with 2 nodes not done** |
+| 2 | Regtest testing | 🟡 Mostly. 2026-12-19 build OK + full regtest pass: premine, PoW 250, vesting lock until 400 then spendable, 150 PoS blocks, no-MN gap = PoS blocks × 9.25 exact. 2026-12-19 **2-node masternode test passes** (`~/Sites/bid-build/test_mn.sh`): MN ENABLED, paid 9.25 in 30/30 PoS blocks, supply +10/block. Fixed: pings from PRE_ENABLED masternodes were dropped, so a new MN could never become ENABLED on other nodes (bug from BID 2.0; upstream fix). Phase-boundary (grace 50 blocks) test still to do |
 | 3 | New genesis, network ID, ports, spork keys, testnet | ✅ Done (seed IPs missing) |
 | 4 | Wallet (Qt) | ✅ Code + branding done: v3.0.0, live price, electric blue theme + theme button, Coin Control by amount, collateral/min-stake info, **new BID logo/app icons (png/ico/icns), new splash with "Powered by Chainnomy"**. Not compiled yet |
 | 5 | Release builds Windows / Linux / Mac | ❌ Scripts written (`~/Sites/bid-build/release/`), not run yet |
