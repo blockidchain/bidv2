@@ -59,7 +59,8 @@ Then: rebuild → test → release builds again.
 | Explorer + supply API + binaries | SBE-BINARY-SERVER · 104.238.176.248 · bidexplorer.chainnomy.com |
 | Exchange wallet | Existing Sharesbits wallet server |
 | Source code | GitHub (private): mahadi0406/blockidcoin-core |
-| Wallet downloads | GitHub Releases or the BID website |
+| BID website | blockidcoin.com (separate from Chainnomy) |
+| Wallet downloads | GitHub Releases or blockidcoin.com |
 
 Each server: Ubuntu, SSH keys only, firewall open for port 8351 (P2P).
 
