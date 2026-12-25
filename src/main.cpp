@@ -1662,6 +1662,26 @@ int64_t GetMasternodePayment(int nHeight, int64_t blockValue)
     return blockValue - stake;
 }
 
+bool CoinStakePaysMasternode(const CTransaction& cs, int nHeight)
+{
+    const CAmount nMNShare = GetMasternodePayment(nHeight, GetBlockValue(nHeight));
+    return nMNShare > 0 && cs.vout.size() >= 3 && cs.vout.back().nValue == nMNShare;
+}
+
+std::vector<CTxOut> GetBIDFeeOutputs(const CTransaction& cs, CAmount nFees, int nHeight)
+{
+    std::vector<CTxOut> vout;
+    if (nFees <= 0 || cs.vout.size() < 2) return vout;
+    const CAmount mnFee = nFees * 60 / 100;   // nFees <= MAX_MONEY, so * 60 fits in int64
+    const CAmount teamFee = nFees * 20 / 100;
+    const CAmount stakeFee = nFees - mnFee - teamFee;
+    if (stakeFee > 0) vout.emplace_back(stakeFee, cs.vout[1].scriptPubKey);
+    const CTxDestination team = DecodeDestination(Params().GetConsensus().strTeamFeeAddress);
+    if (teamFee > 0 && IsValidDestination(team)) vout.emplace_back(teamFee, GetScriptForDestination(team));
+    if (mnFee > 0 && CoinStakePaysMasternode(cs, nHeight)) vout.emplace_back(mnFee, cs.vout.back().scriptPubKey);
+    return vout;
+}
+
 bool GetPremineOutputs(std::vector<CTxOut>& vout)
 {
     vout.clear();
@@ -2283,10 +2303,8 @@ bool ConnectBlock(const CBlock& block, CValidationState& state, CBlockIndex* pin
     nTimeConnect += nTime1 - nTimeStart;
     LogPrint(BCLog::BENCH, "      - Connect %u transactions: %.2fms (%.3fms/tx, %.3fms/txin) [%.2fs]\n", (unsigned)block.vtx.size(), 0.001 * (nTime1 - nTimeStart), 0.001 * (nTime1 - nTimeStart) / block.vtx.size(), nInputs <= 1 ? 0 : 0.001 * (nTime1 - nTimeStart) / (nInputs - 1), nTimeConnect * 0.000001);
 
-    //PoW phase redistributed fees to miner. PoS stage destroys fees.
-    CAmount nExpectedMint = GetBlockValue(pindex->pprev->nHeight + 1);
-    if (block.IsProofOfWork())
-        nExpectedMint += nFees;
+    // PoW: fees go to the miner. PoS (BID 3.0): fees are split in the coinbase (GetBIDFeeOutputs, checked below).
+    CAmount nExpectedMint = GetBlockValue(pindex->pprev->nHeight + 1) + nFees;
 
     //Check that the block does not overmint
     if (!IsBlockValueValid(block, nExpectedMint, nMint)) {
@@ -2302,11 +2320,28 @@ bool ConnectBlock(const CBlock& block, CValidationState& state, CBlockIndex* pin
         const CAmount nBlockValue = GetBlockValue(pindex->nHeight);
         const CAmount nMNShare = GetMasternodePayment(pindex->nHeight, nBlockValue);
         const CTransaction& cs = block.vtx[1];
-        const bool fPaysMasternode = nMNShare > 0 && cs.vout.size() >= 3 && cs.vout.back().nValue == nMNShare;
-        if (!fPaysMasternode && nMint > nBlockValue - nMNShare) {
+        const bool fPaysMasternode = CoinStakePaysMasternode(cs, pindex->nHeight);
+
+        // BID 3.0 fee split: the coinbase pays exactly GetBIDFeeOutputs (or stays empty when there is nothing to pay)
+        const std::vector<CTxOut> feeOuts = GetBIDFeeOutputs(cs, nFees, pindex->nHeight);
+        const CTransaction& cb = block.vtx[0];
+        const bool cbEmpty = cb.vout.size() == 1 && cb.vout[0].IsEmpty();
+        bool cbOk = feeOuts.empty() ? cbEmpty : cb.vout.size() == feeOuts.size();
+        for (unsigned int i = 0; cbOk && !feeOuts.empty() && i < feeOuts.size(); i++)
+            cbOk = cb.vout[i].nValue == feeOuts[i].nValue && cb.vout[i].scriptPubKey == feeOuts[i].scriptPubKey;
+        if (!cbOk) {
+            return state.DoS(100, error("ConnectBlock() : coinbase does not pay the fee split (fees %s)", FormatMoney(nFees)),
+                             REJECT_INVALID, "bad-cb-fee-split");
+        }
+        const CAmount nCoinbase = cbEmpty ? 0 : cb.GetValueOut();
+        if (!fPaysMasternode && nMint - nCoinbase > nBlockValue - nMNShare) {
             return state.DoS(100, error("ConnectBlock() : no masternode paid, staker minted %s (limit %s)",
-                                        FormatMoney(nMint), FormatMoney(nBlockValue - nMNShare)),
+                                        FormatMoney(nMint - nCoinbase), FormatMoney(nBlockValue - nMNShare)),
                              REJECT_INVALID, "bad-cs-no-mn-share");
+        }
+        if (nMint - nCoinbase > nBlockValue) {
+            return state.DoS(100, error("ConnectBlock() : coinstake minted %s (limit %s)", FormatMoney(nMint - nCoinbase), FormatMoney(nBlockValue)),
+                             REJECT_INVALID, "bad-cs-amount");
         }
     }
 
@@ -3358,9 +3393,14 @@ bool CheckBlock(const CBlock& block, CValidationState& state, bool fCheckPOW, bo
             return state.DoS(100, false, REJECT_INVALID, "bad-cb-multiple", false, "more than one coinbase");
 
     if (IsPoS) {
-        // Coinbase output should be empty if proof-of-stake block
-        if (block.vtx[0].vout.size() != 1 || !block.vtx[0].vout[0].IsEmpty())
-            return state.DoS(100, false, REJECT_INVALID, "bad-cb-pos", false, "coinbase output not empty for proof-of-stake block");
+        // Coinbase of a proof-of-stake block: empty, or the BID 3.0 fee split (up to 3 outputs, exact amounts checked in ConnectBlock)
+        const CTransaction& cb = block.vtx[0];
+        const bool cbEmpty = cb.vout.size() == 1 && cb.vout[0].IsEmpty();
+        bool cbFeeSplit = cb.vout.size() >= 1 && cb.vout.size() <= 3;
+        for (const CTxOut& out : cb.vout)
+            cbFeeSplit = cbFeeSplit && out.nValue > 0 && !out.scriptPubKey.empty();
+        if (!cbEmpty && !cbFeeSplit)
+            return state.DoS(100, false, REJECT_INVALID, "bad-cb-pos", false, "coinbase of a proof-of-stake block must be empty or the fee split");
 
         // Second transaction must be coinstake, the rest must not be
         if (block.vtx.empty() || !block.vtx[1].IsCoinStake())

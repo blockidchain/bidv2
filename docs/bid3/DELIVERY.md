@@ -1,6 +1,6 @@
 # BID 3.0: delivery plan (short)
 
-Last update: 2026-12-19. Launch: **Dec 25, 2026**.
+Last update: 2026-12-25. Launch: **Dec 25, 2026**.
 
 ## 1. How BID 3.0 works
 - **Coin:** BID, max 500,000,000. Block every 1 minute.
@@ -36,9 +36,9 @@ Last update: 2026-12-19. Launch: **Dec 25, 2026**.
 5. Transparency dashboard page (website).
 
 **From the client**
-1. 6 allocation addresses (client generates them in the Windows wallet we sent).
+1. ~~6 allocation addresses~~ ✅ added (2026-12-25).
 2. ~~Chainnomy link~~ ✅ https://chainnomy.com (added).
-3. Fee split 60% MN / 20% stakers / 20% team **from launch** ✅. Still need: team address.
+3. Fee split 60% MN / 20% stakers / 20% team **from launch** ✅ coded, team address `GePTNHFcHVDiPpYtfTQTrekCFsAdGJ5x3M`.
 4. ~~Explorer domain~~ ✅ bidexplorer.chainnomy.com → 104.238.176.248 (SSH access already provided).
 5. Optional: known scam addresses for the wallet's scam list.
 
@@ -57,6 +57,7 @@ Then: rebuild → test → release builds again.
 | Seed node 2 | BSEED-02 · 199.247.1.227 |
 | Seed node 3 | BSEED-03 · 104.156.233.29 |
 | Explorer + supply API + binaries | SBE-BINARY-SERVER · 104.238.176.248 · bidexplorer.chainnomy.com |
+| Other explorers (client) | Chainnomy will host most explorers on one server; BID explorer is one of them |
 | Exchange wallet | Existing Sharesbits wallet server |
 | Source code | GitHub (private): mahadi0406/blockidcoin-core |
 | BID website | blockidcoin.com (separate from Chainnomy) |

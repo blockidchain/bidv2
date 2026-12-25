@@ -29,3 +29,4 @@ Don't change these without the client's OK. Add new ones with a date.
 - Income after the 500M cap (fees)
 - Vesting list, seed IPs, logo/splash, Chainnomy assets
 | 2026-12-19 | Fee split 60% MN / 20% stakers / 20% team applies **from launch** (client). Chainnomy link https://chainnomy.com. Explorer domain bidexplorer.chainnomy.com. Team address still open |
+| 2026-12-25 | Client sent the 6 allocation addresses + team fee address `GePTNHFcHVDiPpYtfTQTrekCFsAdGJ5x3M` (all checked: valid BID mainnet addresses). Fee split coded: in every PoS block the coinbase pays 20% staker, 20% team, 60% the masternode paid in that block (no masternode → its 60% not created). PoW blocks (2–1000): fees to the miner as before. After the 500M cap (~50 years) no masternode is paid in the block, so its 60% would be burned: needs an upgrade then |

@@ -225,6 +225,14 @@ bool GetOutput(const uint256& hash, unsigned int index, CValidationState& state,
 // ***TODO***
 double ConvertBitsToDouble(unsigned int nBits);
 int64_t GetMasternodePayment(int nHeight, int64_t blockValue);
+/** Does this PoS coinstake pay the masternode (last output of exactly the masternode share)? */
+bool CoinStakePaysMasternode(const CTransaction& coinstake, int nHeight);
+/**
+ * BID 3.0 fee split of a PoS block, paid in its coinbase (the coinstake is signed before the fees are known):
+ * 20% to the staker (coinstake output 1), 20% to the team address, 60% to the masternode paid in the coinstake.
+ * No masternode paid -> its 60% is not created (like the masternode reward). Outputs of 0 are left out.
+ */
+std::vector<CTxOut> GetBIDFeeOutputs(const CTransaction& coinstake, CAmount nFees, int nHeight);
 int64_t GetBIDScheduledReward(int nHeight);
 int64_t GetBIDScheduledStakeReward(int nHeight);
 int64_t GetBIDIssuedThrough(int nHeight);

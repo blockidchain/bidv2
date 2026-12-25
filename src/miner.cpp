@@ -380,6 +380,15 @@ CBlockTemplate* CreateNewBlock(const CScript& scriptPubKeyIn, CWallet* pwallet, 
         if (!fProofOfStake) {
             pblock->vtx[0] = txNew;
             pblocktemplate->vTxFees[0] = -nFees;
+        } else {
+            // BID 3.0: the fees of this block are split in the coinbase: 20% staker, 20% team, 60% masternode
+            const std::vector<CTxOut> feeOuts = GetBIDFeeOutputs(pblock->vtx[1], nFees, nHeight);
+            if (!feeOuts.empty()) {
+                CMutableTransaction cb(pblock->vtx[0]);
+                cb.vout = feeOuts;
+                pblock->vtx[0] = cb;
+                pblocktemplate->vTxFees[0] = -nFees;
+            }
         }
 
         // Fill in header

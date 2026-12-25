@@ -146,15 +146,17 @@ public:
         consensus.nStakeMinAge = 2 * 60 * 60;          // 2 hours
         consensus.nMinStakeAmount = 1000 * COIN;       // per stake input
         // Premine 5,000,000 BID (block 1): 6 allocation addresses, 10% unlocked at launch, then 10% every year.
-        // TODO before launch: the client's 6 addresses. Block 1 cannot be mined while an address is empty.
+        // Addresses from the client (2026-12-19), generated in the BID 3.0 wallet.
         consensus.vVesting = BuildVesting({
-            {"Core team",             "", 2000000 * COIN},   // 40%
-            {"Advisors",              "",  100000 * COIN},   //  2%
-            {"Marketing & Publicity", "",  650000 * COIN},   // 13%
-            {"Blockchain Support",    "", 1500000 * COIN},   // 30%
-            {"Community growth",      "",  500000 * COIN},   // 10%
-            {"Partnerships",          "",  250000 * COIN},   //  5%
+            {"Core team",             "GKKxW3RgfNNi3c55kkbZQUoyPfiZoXZBK1", 2000000 * COIN},   // 40%
+            {"Advisors",              "GcHwzu7QjeB57cSAQH3ccUbBEpraHFaR4o",  100000 * COIN},   //  2%
+            {"Marketing & Publicity", "GffWLyj6CDQ7FarjBKz3RTzh1ugCNeQ8ta",  650000 * COIN},   // 13%
+            {"Blockchain Support",    "GctrE7GDVBcM3mMvHgWcp9LuBxU4eTsqNi", 1500000 * COIN},   // 30%
+            {"Community growth",      "GeeuNtcEfzMXScY2LtDMUH8iF1kyKCtfkm",  500000 * COIN},   // 10%
+            {"Partnerships",          "GaGs5eokRyt5wcg3HaMsBiYiYubAn7uxwR",  250000 * COIN},   //  5%
         }, BID_VESTING_PARTS, BID_VESTING_YEAR_BLOCKS);
+        // Fees of every PoS block: 60% masternode, 20% staker, 20% team (client, 2026-12-19, from launch)
+        consensus.strTeamFeeAddress = "GePTNHFcHVDiPpYtfTQTrekCFsAdGJ5x3M";
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
@@ -273,6 +275,7 @@ public:
             {"Community growth",      "XUvmTJvnJkH8WjEYMSrArEYycKHvcQPNFU",  500000 * COIN},
             {"Partnerships",          "XPC2nAy6YRDdyagDiDSRGgnGDHSCJCi1PL",  250000 * COIN},
         }, BID_VESTING_PARTS, 1440);
+        consensus.strTeamFeeAddress = "XQM7ju6vMPyuVkK9bg4XEGQyzoE4YS7wgX"; // testnet: the core-team test key
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
@@ -381,6 +384,7 @@ public:
             {"XPoAMeRkH5fczcWXGu4aG7wt6qWrRVrB24", 2000000 * COIN, 400},
             {"XJugdx1HHVgbGrUFSJDBqkjvDpSmVFGn84", 1000000 * COIN, 600},
         };
+        consensus.strTeamFeeAddress = "XZK13WATaxPHTmSRXJR2fQBgc9tu7PMvGr"; // regtest: no key, only receives
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
