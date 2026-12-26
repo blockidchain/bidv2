@@ -158,8 +158,12 @@ public:
         // Fees of every PoS block: 60% masternode, 20% staker, 20% team (client, 2026-12-19, from launch)
         consensus.strTeamFeeAddress = "GePTNHFcHVDiPpYtfTQTrekCFsAdGJ5x3M";
         // PoW blocks 2-1000 (250 BID each) may only pay the client's 10 dev addresses, in turn: nobody else can mine them.
-        // TODO before launch: the client's 10 addresses. While empty, this node refuses to mine blocks 2-1000.
-        consensus.vPoWAddresses = {};
+        // Client's 10 dev addresses (2026-12-26). Block h pays address (h - 2) % 10.
+        consensus.vPoWAddresses = {
+            "GQM8z7HnTjN2wLHpAj5ZFhVGUgwNHxc6ZD", "GZjaTeUZKNgSiZherMtewFWF68W3QSRAN8", "GYCpK4qaBrur5a8d62CtNGonNj3uXusw6t",
+            "GPMTn8W3hzDBpsW1tienNygBn2pcVHkgbW", "GTtj2U1fpczEufdSPBUKen15Wbmvr5t7Le", "GWrd549xUSdQKVugtsuGLF2CaQ7juyxWEg",
+            "GQhk8MQ8omy9J9dryXwBWydYoUAM6bwF1V", "Gduu8DjGaYaMZDEG8cnA3DkDeKMR6zvyNP", "GL8KLNgBFqPrRjdzhVvx5NbTrq4nkCgC3k",
+            "GV7DUY3nmUyZ7gXUUPhJ56YrRij4iqy6mb"};
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
