@@ -1662,6 +1662,16 @@ int64_t GetMasternodePayment(int nHeight, int64_t blockValue)
     return blockValue - stake;
 }
 
+bool GetPoWPayee(int nHeight, CScript& script)
+{
+    const Consensus::Params& c = Params().GetConsensus();
+    if (nHeight < 2 || nHeight > c.height_last_PoW || c.vPoWAddresses.empty()) return false;
+    const CTxDestination dest = DecodeDestination(c.vPoWAddresses[(nHeight - 2) % c.vPoWAddresses.size()]);
+    if (!IsValidDestination(dest)) return false;
+    script = GetScriptForDestination(dest);
+    return true;
+}
+
 bool CoinStakePaysMasternode(const CTransaction& cs, int nHeight)
 {
     const CAmount nMNShare = GetMasternodePayment(nHeight, GetBlockValue(nHeight));
@@ -2342,6 +2352,16 @@ bool ConnectBlock(const CBlock& block, CValidationState& state, CBlockIndex* pin
         if (nMint - nCoinbase > nBlockValue) {
             return state.DoS(100, error("ConnectBlock() : coinstake minted %s (limit %s)", FormatMoney(nMint - nCoinbase), FormatMoney(nBlockValue)),
                              REJECT_INVALID, "bad-cs-amount");
+        }
+    }
+
+    // BID 3.0: PoW blocks 2..1000 may only pay the dev address whose turn it is (no public mining)
+    CScript powPayee;
+    if (block.IsProofOfWork() && GetPoWPayee(pindex->nHeight, powPayee)) {
+        for (const CTxOut& out : block.vtx[0].vout) {
+            if (out.nValue > 0 && out.scriptPubKey != powPayee)
+                return state.DoS(100, error("ConnectBlock() : PoW block %d does not pay the dev address", pindex->nHeight),
+                                 REJECT_INVALID, "bad-cb-pow-payee");
         }
     }
 

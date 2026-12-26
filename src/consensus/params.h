@@ -101,6 +101,7 @@ struct Params {
     int nStakeMinAge;
     CAmount nMinStakeAmount;    // smallest UTXO that may stake (per input)
     std::vector<VestingOutput> vVesting; // premine split, must add up to the premine
+    std::vector<std::string> vPoWAddresses; // blocks 2..height_last_PoW must pay these, in turn (no public mining)
     std::string strTeamFeeAddress;       // receives 20% of the fees of every PoS block (paid in the coinbase)
     int nStakeMinDepth;
     int64_t nTargetTimespan;

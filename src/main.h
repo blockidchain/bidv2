@@ -227,6 +227,8 @@ double ConvertBitsToDouble(unsigned int nBits);
 int64_t GetMasternodePayment(int nHeight, int64_t blockValue);
 /** Does this PoS coinstake pay the masternode (last output of exactly the masternode share)? */
 bool CoinStakePaysMasternode(const CTransaction& coinstake, int nHeight);
+/** PoW blocks 2..height_last_PoW: the dev address this block must pay (they take turns). False when no list is set. */
+bool GetPoWPayee(int nHeight, CScript& script);
 /**
  * BID 3.0 fee split of a PoS block, paid in its coinbase (the coinstake is signed before the fees are known):
  * 20% to the staker (coinstake output 1), 20% to the team address, 60% to the masternode paid in the coinstake.

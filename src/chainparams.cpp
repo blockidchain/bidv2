@@ -157,6 +157,9 @@ public:
         }, BID_VESTING_PARTS, BID_VESTING_YEAR_BLOCKS);
         // Fees of every PoS block: 60% masternode, 20% staker, 20% team (client, 2026-12-19, from launch)
         consensus.strTeamFeeAddress = "GePTNHFcHVDiPpYtfTQTrekCFsAdGJ5x3M";
+        // PoW blocks 2-1000 (250 BID each) may only pay the client's 10 dev addresses, in turn: nobody else can mine them.
+        // TODO before launch: the client's 10 addresses. While empty, this node refuses to mine blocks 2-1000.
+        consensus.vPoWAddresses = {};
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
@@ -276,6 +279,9 @@ public:
             {"Partnerships",          "XPC2nAy6YRDdyagDiDSRGgnGDHSCJCi1PL",  250000 * COIN},
         }, BID_VESTING_PARTS, 1440);
         consensus.strTeamFeeAddress = "XQM7ju6vMPyuVkK9bg4XEGQyzoE4YS7wgX"; // testnet: the core-team test key
+        consensus.vPoWAddresses = {   // testnet: the 6 allocation test keys
+            "XQM7ju6vMPyuVkK9bg4XEGQyzoE4YS7wgX", "XBPozgV8P4pT6DyE4TtSjqYUXWqj6cVRKe", "XZEcYCVus1Akqpyin6HLgRhmhpPnUjk3HG",
+            "XNbjv5gkjjDtH1xQ1gucykbpUXWmYCDuxo", "XUvmTJvnJkH8WjEYMSrArEYycKHvcQPNFU", "XPC2nAy6YRDdyagDiDSRGgnGDHSCJCi1PL"};
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;
@@ -385,6 +391,7 @@ public:
             {"XJugdx1HHVgbGrUFSJDBqkjvDpSmVFGn84", 1000000 * COIN, 600},
         };
         consensus.strTeamFeeAddress = "XZK13WATaxPHTmSRXJR2fQBgc9tu7PMvGr"; // regtest: no key, only receives
+        consensus.vPoWAddresses = {"XNtNmcA7Z8FTw5mmZvTzyobZjKMBmvgNT5", "XPoAMeRkH5fczcWXGu4aG7wt6qWrRVrB24"}; // regtest test keys
         consensus.nStakeMinDepth = 100;
         consensus.nTargetTimespan = 40 * 60;
         consensus.nTargetTimespanV2 = 30 * 60;

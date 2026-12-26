@@ -138,6 +138,15 @@ CBlockTemplate* CreateNewBlock(const CScript& scriptPubKeyIn, CWallet* pwallet, 
     txNew.vin[0].prevout.SetNull();
     txNew.vout.resize(1);
     txNew.vout[0].scriptPubKey = scriptPubKeyIn;
+    if (!fProofOfStake && nHeight >= 2 && nHeight <= Params().GetConsensus().height_last_PoW) {
+        // BID 3.0: blocks 2..1000 pay the dev address whose turn it is; without the list (mainnet before launch) don't mine
+        CScript powPayee;
+        if (!GetPoWPayee(nHeight, powPayee)) {
+            LogPrintf("CreateNewBlock() : no PoW dev address list, not mining block %d\n", nHeight);
+            return nullptr;
+        }
+        txNew.vout[0].scriptPubKey = powPayee;
+    }
     pblock->vtx.push_back(txNew);
     pblocktemplate->vTxFees.push_back(-1);   // updated at end
     pblocktemplate->vTxSigOps.push_back(-1); // updated at end
