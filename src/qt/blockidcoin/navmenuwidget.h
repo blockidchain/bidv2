@@ -37,6 +37,7 @@ private Q_SLOTS:
     void onMasterNodesClicked();
     void onColdStakingClicked();
     void onSettingsClicked();
+    void onAssistantClicked();
     void onReceiveClicked();
     void updateButtonStyles();
 private:

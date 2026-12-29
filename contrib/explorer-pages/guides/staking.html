@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to stake BID · BID Guides</title>
+<meta name="description" content="Stake BID: requirements, steps, rewards and fixes for the most common problems.">
+<meta name="theme-color" content="#070b17">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/guides/bid.css">
+</head>
+<body>
+<header class="site-header"><div class="container">
+  <a class="brand" href="/"><img src="/img/logo.png" alt="">BID <small>Explorer</small></a>
+  <nav class="nav">
+    <a href="/">Explorer</a>
+    <a href="/transparency/">Transparency</a>
+    <a class="active" href="/guides/">Guides</a>
+  </nav>
+  <a class="btn btn-primary" href="https://blockidcoin.com">Get the wallet</a>
+</div></header>
+<main class="container">
+<div class="doc">
+  <aside class="toc">
+    <div class="title">On this page</div>
+    <a href="#requirements">Requirements</a>
+    <a href="#steps">Step by step</a>
+    <a href="#rewards">Rewards</a>
+    <a href="#troubleshooting">Not staking?</a>
+    <a href="#cold-staking">Cold staking</a>
+    <div class="group title">Guides</div>
+    <a href="/guides/masternode.html">Run a masternode</a>
+    <a href="/transparency/">Supply &amp; rewards</a>
+  </aside>
+  <article class="article">
+    <div class="breadcrumb"><a href="/guides/">Guides</a> / Staking</div>
+    <h1>How to stake BID</h1>
+    <p class="lead">Staking means your wallet helps secure the network and earns BID for it. Keep the wallet open and online and it stakes automatically.</p>
+    <div class="meta"><span class="chip">Time <b>~10 min</b></span><span class="chip">Minimum <b>1,000 BID</b> per output</span><span class="chip">Reward <b>0.75 BID</b> + 20% of fees (phase 0)</span></div>
+
+    <h2 id="requirements">Requirements</h2>
+    <ul>
+      <li>The BID 3.0 wallet, <b>fully synced</b> and connected to peers.</li>
+      <li>Coin outputs of <b>at least 1,000 BID each</b>. Smaller outputs do not stake.</li>
+      <li>Outputs that are <b>100 blocks deep</b> (about 100 minutes after you received them).</li>
+      <li>The wallet <b>unlocked for staking</b> if it is encrypted.</li>
+    </ul>
+
+    <h2 id="steps">Step by step</h2>
+    <ol class="steps">
+      <li><b>Encrypt and back up your wallet</b>Settings → Encrypt wallet, then Settings → Backup wallet. Keep the passphrase safe: it can't be recovered.</li>
+      <li><b>Send BID to your wallet</b>Receive → copy your address (it starts with G) and send your coins to it.</li>
+      <li><b>Make outputs of 1,000+ BID</b>If you received many small amounts, send yourself one amount of 1,000 BID or more (Send → one of your own addresses).</li>
+      <li><b>Unlock for staking</b>Click the lock in the top bar and choose <i>unlock for staking only</i>. Your coins can stake but can't be sent.</li>
+      <li><b>Wait about 100 minutes</b>Once the outputs are 100 blocks deep, the top bar shows staking as active.</li>
+    </ol>
+    <div class="callout ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><div>That's it. Keep the wallet running: when it is closed or offline, it does not stake.</div></div>
+
+    <h2 id="rewards">Rewards</h2>
+    <ul>
+      <li>Phase 0 (blocks 1001–50,000): <b>0.75 BID</b> per block you stake, plus <b>20% of the fees</b> in that block. The staker share grows 0.5% each phase. See the <a href="/transparency/">reward table</a>.</li>
+      <li>Who stakes the next block is random: more stakeable coins means more frequent rewards.</li>
+      <li>New rewards can be spent after 90 blocks.</li>
+      <li>Outputs above 2,000 BID are split when they stake, so you keep several stakeable outputs (change it with <code>setstakesplitthreshold</code>).</li>
+    </ul>
+
+    <h2 id="troubleshooting">Not staking?</h2>
+    <p>Ask the <b>Assistant</b> page in the wallet (“Why am I not staking?”) or open Settings → Debug console and run:</p>
+    <div class="codeblock"><div class="bar"><span>Debug console</span><button class="copy">Copy</button></div><pre><code>getstakingstatus</code></pre></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>Should be</th><th>If not</th></tr></thead>
+      <tbody>
+        <tr><td><code>walletunlocked</code></td><td>true</td><td>Unlock the wallet for staking (top bar lock).</td></tr>
+        <tr><td><code>haveconnections</code></td><td>true</td><td>Check your internet and firewall (port 8351).</td></tr>
+        <tr><td><code>mnsync</code></td><td>true</td><td>Wait until the wallet is synced.</td></tr>
+        <tr><td><code>stakeablecoins</code></td><td>1 or more</td><td>Outputs under 1,000 BID or not 100 blocks deep yet (steps 3 and 5).</td></tr>
+        <tr><td><code>staking_enabled</code></td><td>true</td><td>Remove <code>staking=0</code> from blockidcoin.conf and restart.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="cold-staking">Cold staking</h2>
+    <p>Let another wallet (for example one on a server) stake your coins while they stay in your own wallet. Turn on the Cold Staking page in Settings, then delegate. The 1,000 BID minimum applies too.</p>
+  </article>
+</div>
+</main>
+<footer class="site-footer"><div class="container">
+  <span>© BID · <a href="https://blockidcoin.com">blockidcoin.com</a> · Questions? Open the <b>Assistant</b> page in the BID wallet.</span>
+  <span><a href="/">Explorer</a> · <a href="/transparency/">Transparency</a> · Powered by <a href="https://chainnomy.com">Chainnomy</a></span>
+</div></footer>
+<script>
+(function () {
+  document.querySelectorAll('.codeblock').forEach(function (b) {
+    var btn = b.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      var text = b.querySelector('pre').innerText.split('\n').map(function (l) { return l.replace(/\s+#.*$/, ''); })
+        .filter(function (l) { return !/^\s*#/.test(l); }).join('\n').trim();
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); }); });
+    }, {rootMargin: '-80px 0px -70% 0px'});
+    links.forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) io.observe(t); });
+  }
+})();
+</script>
+</body>
+</html>

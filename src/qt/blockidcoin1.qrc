@@ -120,6 +120,9 @@
         <file alias="ic-nav-settings-active">blockidcoin/res/img/ic-nav-settings-active.png</file>
         <file alias="ic-nav-settings-hover">blockidcoin/res/img/ic-nav-settings-hover.png</file>
         <file alias="ic-nav-settings">blockidcoin/res/img/ic-nav-settings.png</file>
+        <file alias="ic-nav-assistant">blockidcoin/res/img/ic-nav-assistant.png</file>
+        <file alias="ic-nav-assistant-active">blockidcoin/res/img/ic-nav-assistant-active.png</file>
+        <file alias="ic-nav-assistant-hover">blockidcoin/res/img/ic-nav-assistant-hover.png</file>
         <file alias="ic-radio-liliac-on">blockidcoin/res/img/ic-radio-liliac-on.png</file>
         <file alias="ic-receive-off">blockidcoin/res/img/ic-receive-off.png</file>
         <file alias="ic-receive-on">blockidcoin/res/img/ic-receive-on.png</file>

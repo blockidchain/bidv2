@@ -27,6 +27,7 @@
 #include "qt/blockidcoin/masternodeswidget.h"
 #include "qt/blockidcoin/snackbar.h"
 #include "qt/blockidcoin/settings/settingswidget.h"
+#include "qt/blockidcoin/assistantwidget.h"
 #include "qt/rpcconsole.h"
 
 
@@ -71,6 +72,7 @@ public Q_SLOTS:
     void goToMasterNodes();
     void goToColdStaking();
     void goToSettings();
+    void goToAssistant();
     void goToSettingsInfo();
     void openNetworkMonitor();
 
@@ -136,6 +138,7 @@ private:
     MasterNodesWidget *masterNodesWidget = nullptr;
     ColdStakingWidget *coldStakingWidget = nullptr;
     SettingsWidget* settingsWidget = nullptr;
+    AssistantWidget* assistantWidget = nullptr;
 
     SnackBar *snackBar = nullptr;
 

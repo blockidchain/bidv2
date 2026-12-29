@@ -86,6 +86,7 @@ HelpMessageDialog::HelpMessageDialog(QWidget* parent, bool about) : QDialog(pare
         strUsage += HelpMessageOpt("-min", tr("Start minimized").toStdString());
         strUsage += HelpMessageOpt("-rootcertificates=<file>", tr("Set SSL root certificates for payment request (default: -system-)").toStdString());
         strUsage += HelpMessageOpt("-splash", strprintf(tr("Show splash screen on startup (default: %u)").toStdString(), DEFAULT_SPLASHSCREEN));
+        strUsage += HelpMessageOpt("-assistanturl=<url>", tr("BID Assistant service (default: https://bidexplorer.chainnomy.com/api/assistant, 0 = built-in help only)").toStdString());
         strUsage += HelpMessageOpt("-showprice", tr("Show the live BID price from CoinGecko / Sharesbits (default: 1, or 0 when -proxy or -onion is set)").toStdString());
         strUsage += HelpMessageOpt("-pricecoingeckoid=<id>", tr("CoinGecko id used for the price (default: blockidcoin)").toStdString());
         strUsage += HelpMessageOpt("-priceurl=<url>", tr("Fallback price URL returning {\"last_price\": ...} (default: Sharesbits BIDUSDT ticker)").toStdString());

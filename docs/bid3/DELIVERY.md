@@ -33,7 +33,7 @@ Last update: 2026-12-25. Launch: **Dec 25, 2026**.
 2. Phase-change test (old collateral works 50 blocks after a change).
 3. Testnet on the seed servers.
 4. Explorer + supply API on a server.
-5. Transparency dashboard page (website).
+5. ~~Transparency dashboard page~~ ✅ https://bidexplorer.chainnomy.com/transparency/ (+ guides at /guides/)
 
 **From the client**
 1. ~~6 allocation addresses~~ ✅ added (2026-12-25).
@@ -85,5 +85,5 @@ Each server: Ubuntu, SSH keys only, firewall open for port 8351 (P2P).
 
 ## 8. After launch (Phase 2, quoted separately: $4,000)
 (Masternode monitor + scam warning already added in 3.0.)
-1. AI wallet assistant (~2 weeks)
-2. ID/KYC + AI ID check (~3–4 weeks)
+1. ~~AI wallet assistant~~ ✅ added 2026-12-29 (needs the Claude API key on the explorer server)
+2. ~~ID/KYC + AI ID check~~ removed for now (2026-12-29): not needed for launch; ask the client again after launch (recommended provider if needed: Didit)

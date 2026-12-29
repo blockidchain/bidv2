@@ -129,6 +129,7 @@ blockidcoinGUI::blockidcoinGUI(const NetworkStyle* networkStyle, QWidget* parent
         masterNodesWidget = new MasterNodesWidget(this);
         coldStakingWidget = new ColdStakingWidget(this);
         settingsWidget = new SettingsWidget(this);
+        assistantWidget = new AssistantWidget(this);
 
         // Add to parent
         stackedContainer->addWidget(dashboard);
@@ -138,6 +139,7 @@ blockidcoinGUI::blockidcoinGUI(const NetworkStyle* networkStyle, QWidget* parent
         stackedContainer->addWidget(masterNodesWidget);
         stackedContainer->addWidget(coldStakingWidget);
         stackedContainer->addWidget(settingsWidget);
+        stackedContainer->addWidget(assistantWidget);
         stackedContainer->setCurrentWidget(dashboard);
 
     } else
@@ -254,6 +256,7 @@ void blockidcoinGUI::setClientModel(ClientModel* clientModel)
         dashboard->setClientModel(clientModel);
         sendWidget->setClientModel(clientModel);
         settingsWidget->setClientModel(clientModel);
+        assistantWidget->setClientModel(clientModel);
 
         // Receive and report messages from client model
         connect(clientModel, &ClientModel::message, this, &blockidcoinGUI::message);
@@ -357,6 +360,7 @@ void blockidcoinGUI::closeEvent(QCloseEvent* event)
 
 void blockidcoinGUI::messageInfo(const QString& text)
 {
+    AssistantWidget::recordMessage(QString(), text); // so the assistant can explain it
     if (!this->snackBar) this->snackBar = new SnackBar(this, this);
     this->snackBar->setText(text);
     this->snackBar->resize(this->width(), snackBar->height());
@@ -390,6 +394,11 @@ void blockidcoinGUI::message(const QString& title, const QString& message, unsig
                 msgType = tr("System Message");
                 break;
         }
+    }
+
+    // errors and warnings are kept (short, without addresses) so the assistant can explain them
+    if (style & (CClientUIInterface::ICON_ERROR | CClientUIInterface::ICON_WARNING)) {
+        AssistantWidget::recordMessage(msgType, message);
     }
 
     // Check for error/warning icon
@@ -501,6 +510,11 @@ void blockidcoinGUI::goToColdStaking()
 
 void blockidcoinGUI::goToSettings(){
     showTop(settingsWidget);
+}
+
+void blockidcoinGUI::goToAssistant()
+{
+    showTop(assistantWidget);
 }
 
 void blockidcoinGUI::goToSettingsInfo()
@@ -616,6 +630,7 @@ bool blockidcoinGUI::addWallet(const QString& name, WalletModel* walletModel)
     masterNodesWidget->setWalletModel(walletModel);
     coldStakingWidget->setWalletModel(walletModel);
     settingsWidget->setWalletModel(walletModel);
+    assistantWidget->setWalletModel(walletModel);
 
     // Connect actions..
     connect(walletModel, &WalletModel::message, this, &blockidcoinGUI::message);

@@ -48,6 +48,17 @@ Seed IPs in vSeeds + fixed seeds (mainnet 8351, testnet 18351). 1-year lock: 525
 - **Scam warning** (`qt/blockidcoin/sendguard.*`): risk score before the confirm screen: scam list (built-in + `<datadir>/scam-addresses.txt`) +100, look-alike of a used address +60, never-used address +25, >50%/>90% of balance +20/+35. 30+ asks "Send anyway?". Tested in the GUI (HIGH risk, cancel works).
 - Rule-based (no AI model inside the wallet). The built-in scam list is empty: the team fills `BUILTIN_SCAM_ADDRESSES`.
 
+## AI wallet assistant (2026-12-29, wallet + server, no consensus change)
+- Wallet: new **Assistant** page in the menu (`qt/blockidcoin/assistantwidget.*`). Chat + quick questions (not staking? masternode OK? explain my last error, how to send).
+- With "Share wallet status" (on by default, can be turned off): sync, connections, phase, staking state + stakeable outputs, balances, own masternode states, last 5 error messages. Addresses, keys and IPs are removed in the wallet and again on the server.
+- Online answers: `https://bidexplorer.chainnomy.com/api/assistant` → `/opt/bid-assistant/assistant-api.py` (systemd `bid-assistant`, 127.0.0.1:8361, Claude API). Knowledge base `contrib/assistant/bid-knowledge.md` (copy to `/opt/bid-assistant/` after edits, restart). Limits: 20 questions / IP / 10 min, 3,000 / day.
+- **Needs the Claude API key** in `/etc/bid-assistant.env` (`ANTHROPIC_API_KEY=`), then `systemctl restart bid-assistant`. Until then (or offline) the wallet answers from its built-in help, using the wallet status for staking.
+- `-assistanturl=<url>` changes the service, `-assistanturl=0` = built-in help only.
+
+## Transparency dashboard + guides (2026-12-29)
+- Live on the explorer: https://bidexplorer.chainnomy.com/transparency/ (supply, premine allocations, full vesting list, reward/collateral table; reads /api/supply every minute) and https://bidexplorer.chainnomy.com/guides/ (staking, masternode).
+- Source: `contrib/explorer-pages/` → copy to `/var/www/bidexplorer/` on the explorer server (nginx serves /transparency/ and /guides/ from there).
+
 ## Next step
 Developer runs BUILD-TEST.md steps 1–4 and sends the output. Meanwhile, send the client the message in CLIENT-NEEDS.md.
 

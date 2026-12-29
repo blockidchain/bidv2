@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to run a BID masternode · BID Guides</title>
+<meta name="description" content="Set up a BID masternode: collateral, VPS, masternode.conf, start and checks.">
+<meta name="theme-color" content="#070b17">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/guides/bid.css">
+</head>
+<body>
+<header class="site-header"><div class="container">
+  <a class="brand" href="/"><img src="/img/logo.png" alt="">BID <small>Explorer</small></a>
+  <nav class="nav">
+    <a href="/">Explorer</a>
+    <a href="/transparency/">Transparency</a>
+    <a class="active" href="/guides/">Guides</a>
+  </nav>
+  <a class="btn btn-primary" href="https://blockidcoin.com">Get the wallet</a>
+</div></header>
+<main class="container">
+<div class="doc">
+  <aside class="toc">
+    <div class="title">On this page</div>
+    <a href="#collateral">Collateral</a>
+    <a href="#requirements">What you need</a>
+    <a href="#prepare">1 · Prepare collateral</a>
+    <a href="#vps">2 · Set up the VPS</a>
+    <a href="#config">3 · masternode.conf</a>
+    <a href="#start">4 · Start</a>
+    <a href="#troubleshooting">Problems</a>
+    <div class="group title">Guides</div>
+    <a href="/guides/staking.html">Stake BID</a>
+    <a href="/transparency/">Supply &amp; rewards</a>
+  </aside>
+  <article class="article">
+    <div class="breadcrumb"><a href="/guides/">Guides</a> / Masternode</div>
+    <h1>How to run a masternode</h1>
+    <p class="lead">A masternode is a BID node on a server that earns most of each block reward. Your coins stay in your own wallet; the server only holds a masternode key.</p>
+    <div class="meta"><span class="chip">Time <b>~30 min</b></span><span class="chip">Collateral <b>10,000 BID</b> (phase 0)</span><span class="chip">Reward <b>9.25 BID</b> per paid block + 60% of fees</span></div>
+
+    <h2 id="collateral">Collateral</h2>
+    <ul>
+      <li><b>10,000 BID</b> in phase 0, then <b>+5,000 every phase</b> (every 50,000 blocks, about 35 days), up to <b>75,000 BID</b>. See the <a href="/transparency/">phase table</a>.</li>
+      <li>It must be <b>one single output of exactly</b> the current amount.</li>
+      <li>New collateral is locked by the wallet for 1 year from launch.</li>
+    </ul>
+    <div class="callout warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Phase changes.</b> After a phase change the old collateral is accepted for 50 blocks but <b>not paid</b>. Send yourself one new output of the new amount and restart the node. The wallet warns you about a day before.</div></div>
+
+    <h2 id="requirements">What you need</h2>
+    <ul>
+      <li>The collateral in your BID wallet, plus a little for fees.</li>
+      <li>A VPS (Ubuntu 22.04 / 24.04, 1 CPU, 2 GB RAM, 25 GB disk) with a <b>fixed public IP</b> and port <b>8351</b> open.</li>
+      <li>The Linux BID files (<code>blockidcoind</code>, <code>blockidcoin-cli</code>) from the official release.</li>
+    </ul>
+
+    <h2 id="prepare">1 · Prepare the collateral</h2>
+    <ol class="steps">
+      <li><b>Create an address</b>Receive → new address, label it e.g. <code>MN1</code>.</li>
+      <li><b>Send the exact collateral</b>Send exactly 10,000 BID (phase 0) to that address in one transaction.</li>
+      <li><b>Wait for 15 confirmations</b>About 15 minutes.</li>
+      <li><b>Get the key and output</b>Settings → Debug console, then save the key, <code>txhash</code> and <code>outputidx</code>.</li>
+    </ol>
+    <div class="codeblock"><div class="bar"><span>Debug console</span><button class="copy">Copy</button></div><pre><code>createmasternodekey
+getmasternodeoutputs</code></pre></div>
+    <div class="callout info"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Easier:</b> the Masternodes page in the wallet has a wizard that does these steps and writes masternode.conf for you.</div></div>
+
+    <h2 id="vps">2 · Set up the VPS</h2>
+    <div class="codeblock"><div class="bar"><span>VPS terminal</span><button class="copy">Copy</button></div><pre><code>sudo ufw allow 8351/tcp
+mkdir -p ~/.blockidcoin
+<span class="c"># copy blockidcoind and blockidcoin-cli to /usr/local/bin, then:</span>
+nano ~/.blockidcoin/blockidcoin.conf</code></pre></div>
+    <div class="codeblock"><div class="bar"><span>~/.blockidcoin/blockidcoin.conf</span><button class="copy">Copy</button></div><pre><code>rpcuser=pick-a-user
+rpcpassword=pick-a-long-random-password
+listen=1
+server=1
+daemon=1
+externalip=YOUR_VPS_IP
+masternode=1
+masternodeaddr=YOUR_VPS_IP:8351
+masternodeprivkey=KEY_FROM_createmasternodekey</code></pre></div>
+    <div class="codeblock"><div class="bar"><span>VPS terminal</span><button class="copy">Copy</button></div><pre><code>blockidcoind
+blockidcoin-cli getblockcount   <span class="c"># wait until it matches the explorer</span></code></pre></div>
+
+    <h2 id="config">3 · Add it to your wallet</h2>
+    <p>Open <code>masternode.conf</code> in the wallet's data folder (next to <code>blockidcoin.conf</code>, which Settings → Information → Wallet Conf opens) and add one line, then restart the wallet:</p>
+    <div class="codeblock"><div class="bar"><span>masternode.conf</span><button class="copy">Copy</button></div><pre><code>MN1 YOUR_VPS_IP:8351 KEY_FROM_createmasternodekey TXHASH OUTPUTIDX</code></pre></div>
+    <p class="small muted">Data folder: Windows <code>%APPDATA%\BID</code> · Mac <code>~/Library/Application Support/BID</code> · Linux <code>~/.blockidcoin</code></p>
+
+    <h2 id="start">4 · Start</h2>
+    <ol class="steps">
+      <li><b>Sync and unlock</b>Make sure the wallet is synced and unlocked.</li>
+      <li><b>Start MN1</b>Masternodes page → select MN1 → Start (or console <code>startmasternode alias false MN1</code>).</li>
+      <li><b>Check the VPS</b><code>blockidcoin-cli getmasternodestatus</code> should say the masternode started.</li>
+      <li><b>Wait for ENABLED</b>After a few minutes the status becomes ENABLED. Rewards come when it reaches the front of the payment queue.</li>
+    </ol>
+    <div class="callout ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><div>The wallet's masternode monitor warns you when your node goes offline or stops pinging.</div></div>
+
+    <h2 id="troubleshooting">Problems</h2>
+    <div class="trouble">
+      <div class="card"><h3>Not in the list / OFFLINE</h3><p class="muted">The VPS is off or not synced, port 8351 is closed, or the IP in masternode.conf is wrong.</p></div>
+      <div class="card"><h3>Collateral errors</h3><p class="muted">The output is not exactly the current phase amount or not a single output, or it was spent. Never send from the MN1 address.</p></div>
+      <div class="card"><h3>Could not parse masternode.conf</h3><p class="muted">The line needs 5 parts separated by spaces: alias, IP:port, key, txhash, output index.</p></div>
+      <div class="card"><h3>Stopped being paid</h3><p class="muted">It stopped pinging (VPS restarted?) or the phase changed. Start it again, or move to the new collateral amount.</p></div>
+    </div>
+    <div class="callout warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><div>Keep the collateral in your own wallet, never on the VPS. Never share your wallet passphrase or the masternode key.</div></div>
+  </article>
+</div>
+</main>
+<footer class="site-footer"><div class="container">
+  <span>© BID · <a href="https://blockidcoin.com">blockidcoin.com</a> · Questions? Open the <b>Assistant</b> page in the BID wallet.</span>
+  <span><a href="/">Explorer</a> · <a href="/transparency/">Transparency</a> · Powered by <a href="https://chainnomy.com">Chainnomy</a></span>
+</div></footer>
+<script>
+(function () {
+  document.querySelectorAll('.codeblock').forEach(function (b) {
+    var btn = b.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      var text = b.querySelector('pre').innerText.split('\n').map(function (l) { return l.replace(/\s+#.*$/, ''); })
+        .filter(function (l) { return !/^\s*#/.test(l); }).join('\n').trim();
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); }); });
+    }, {rootMargin: '-80px 0px -70% 0px'});
+    links.forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) io.observe(t); });
+  }
+})();
+</script>
+</body>
+</html>

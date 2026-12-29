@@ -177,6 +177,43 @@ QPushButton[cssClass="img-nav-logo"] {
     color: #33C3FF;
 }
 
+/* BID Assistant */
+*[cssClass="btn-nav-assistant"] {
+    qproperty-icon: url("://ic-nav-assistant") off,
+    url("://ic-nav-assistant-active") on;
+    qproperty-iconSize: 24px 40px;
+    background-color:transparent;
+    font-size:14px;
+    color: #8FB3DA;
+}
+
+*[cssClass="btn-nav-assistant"]:checked {
+    background-color: qlineargradient(x1:0, x2: 1, stop: 0 #061A40, stop: 1 #0A1631);
+    font-size:14px;
+    color: #33C3FF;
+}
+
+*[cssClass="btn-nav-assistant"]:checked:hover {
+    background-color: qlineargradient(x1:0, x2: 1, stop: 0 #061A40, stop: 1 #0A1631);
+    color: #33C3FF;
+}
+
+*[cssClass="btn-nav-assistant"]:hover {
+    qproperty-icon: url("://ic-nav-assistant-hover");
+    qproperty-iconSize: 24px 40px;
+    background-color: #1A000000;
+    color: #8FB3DA;
+}
+
+*[cssClass="btn-nav-assistant-active"] {
+    qproperty-icon:url("://ic-nav-assistant-active")  ;
+    qproperty-iconSize: 24px 40px;
+    background-color: qlineargradient(x1:0, x2: 1, stop: 0 #061A40, stop: 1 #0A1631);
+    font-size:14px;
+    color: #33C3FF;
+}
+
+
 *[cssClass="btn-nav-dash"] {
     qproperty-icon: url("://ic-nav-dashboard") off,
     url("://ic-nav-dashboard-active") on ;

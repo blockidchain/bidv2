@@ -140,6 +140,7 @@ QT_MOC_CPP = \
   qt/blockidcoin/moc_addresseswidget.cpp \
   qt/blockidcoin/moc_defaultdialog.cpp \
   qt/blockidcoin/moc_coldstakingwidget.cpp \
+  qt/blockidcoin/moc_assistantwidget.cpp \
   qt/blockidcoin/settings/moc_settingsbackupwallet.cpp \
   qt/blockidcoin/settings/moc_settingsexportcsv.cpp \
   qt/blockidcoin/settings/moc_settingsbittoolwidget.cpp \
@@ -269,6 +270,7 @@ BITCOIN_QT_H = \
   qt/blockidcoin/addresseswidget.h \
   qt/blockidcoin/defaultdialog.h \
   qt/blockidcoin/coldstakingwidget.h \
+  qt/blockidcoin/assistantwidget.h \
   qt/blockidcoin/settings/settingsbackupwallet.h \
   qt/blockidcoin/settings/settingsexportcsv.h \
   qt/blockidcoin/settings/settingsbittoolwidget.h \
@@ -384,6 +386,9 @@ RES_ICONS = \
   qt/blockidcoin/res/img/ic-address-send.png \
   qt/blockidcoin/res/img/ic-close-white.png \
   qt/blockidcoin/res/img/ic-nav-settings.png \
+  qt/blockidcoin/res/img/ic-nav-assistant.png \
+  qt/blockidcoin/res/img/ic-nav-assistant-active.png \
+  qt/blockidcoin/res/img/ic-nav-assistant-hover.png \
   qt/blockidcoin/res/img/img-empty-peers.png \
   qt/blockidcoin/res/img/img-empty-privacy.png \
   qt/blockidcoin/res/img/img-empty-privacy-dark.png \
@@ -587,6 +592,7 @@ BITCOIN_QT_WALLET_CPP = \
   qt/blockidcoin/addresseswidget.cpp \
   qt/blockidcoin/defaultdialog.cpp \
   qt/blockidcoin/coldstakingwidget.cpp \
+  qt/blockidcoin/assistantwidget.cpp \
   qt/blockidcoin/settings/settingsbackupwallet.cpp \
   qt/blockidcoin/settings/settingsexportcsv.cpp \
   qt/blockidcoin/settings/settingsbittoolwidget.cpp \

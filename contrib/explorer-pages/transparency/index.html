@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transparency · BID supply, premine and vesting</title>
+<meta name="description" content="Live BID supply, the 6 premine allocations and their vesting schedule, read straight from the BID blockchain.">
+<meta name="theme-color" content="#070b17">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/guides/bid.css">
+</head>
+<body>
+<header class="site-header"><div class="container">
+  <a class="brand" href="/"><img src="/img/logo.png" alt="">BID <small>Explorer</small></a>
+  <nav class="nav">
+    <a href="/">Explorer</a>
+    <a class="active" href="/transparency/">Transparency</a>
+    <a class="keep" href="/guides/">Guides</a>
+  </nav>
+  <a class="btn btn-primary" href="https://blockidcoin.com">Get the wallet</a>
+</div></header>
+
+<main class="container">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">On-chain transparency</span>
+      <h1>BID supply &amp; vesting</h1>
+      <p class="lead">Every number here comes straight from the BID blockchain. The supply cap, the premine split and every unlock date are
+        network rules: every node rejects a block or transaction that breaks them. Nobody can change them, the team included.</p>
+    </div>
+    <div class="live"><span class="pulse" id="pulse"></span><span>Block <b id="height">–</b></span><span id="updated">Loading…</span></div>
+  </div>
+
+  <section class="grid grid-4" style="margin-top:32px">
+    <div class="card stat accent">
+      <div class="label"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 010 4H9"/></svg></span>Circulating supply</div>
+      <div class="value" id="circ">–<small>BID</small></div>
+      <div class="hint">Total supply minus locked premine</div>
+    </div>
+    <div class="card stat">
+      <div class="label"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>Total supply</div>
+      <div class="value" id="total">–<small>BID</small></div>
+      <div class="hint">All coins that exist now</div>
+    </div>
+    <div class="card stat">
+      <div class="label"><span class="icon" style="background:rgba(255,191,71,.12);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>Locked (vesting)</div>
+      <div class="value" id="locked">–<small>BID</small></div>
+      <div class="hint">Premine not unlocked yet</div>
+    </div>
+    <div class="card stat">
+      <div class="label"><span class="icon" style="background:rgba(155,140,255,.12);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>Max supply</div>
+      <div class="value" id="max">500,000,000<small>BID</small></div>
+      <div class="hint">Hard cap, enforced by every node</div>
+    </div>
+  </section>
+
+  <section class="grid grid-2">
+    <div class="card">
+      <h2>Supply breakdown</h2>
+      <p class="muted small" style="margin:0 0 18px">Share of the 500,000,000 BID cap.</p>
+      <div class="chart">
+        <div class="donut"><svg viewBox="0 0 200 200" id="donutSupply"></svg>
+          <div class="center"><b id="pIssued">–</b><span>issued</span></div></div>
+        <ul class="legend" id="legendSupply"></ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Premine allocation</h2>
+      <p class="muted small" style="margin:0 0 18px">5,000,000 BID in block 1, split into 6 wallets.</p>
+      <div class="chart">
+        <div class="donut"><svg viewBox="0 0 200 200" id="donutAlloc"></svg>
+          <div class="center"><b>5M</b><span>BID premine</span></div></div>
+        <ul class="legend" id="legendAlloc"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><h2>Allocations &amp; unlocks</h2>
+        <p>Each allocation unlocks 10% at launch, then 10% every year (525,600 blocks). Locked parts can't be spent or staked.</p></div>
+      <span class="badge info" id="txid">Premine transaction after block 1</span>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Allocation</th><th class="num">Total</th><th>Unlocked</th><th class="num">Locked</th><th>Next unlock</th><th>Wallet</th></tr></thead>
+      <tbody id="alloc"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+    <details class="disclosure">
+      <summary>Full vesting schedule · all 60 premine outputs</summary>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Part</th><th class="num">Amount</th><th class="num">Unlock block</th><th>Date (approx.)</th><th>Status</th><th>Output</th></tr></thead>
+        <tbody id="vesting"></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><h2>Block rewards by phase</h2>
+        <p>Blocks 2–1000: 250 BID (PoW, mined only by the team wallets by network rule). From block 1001: Proof of Stake, 50,000 blocks per phase (about 35 days).
+          If no masternode is paid in a block, its share is not created. Fees in PoS blocks: 20% staker · 20% team · 60% masternode. No dev fee.</p></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Phase</th><th>Blocks</th><th class="num">Block reward</th><th class="num">Staker</th><th class="num">Masternode</th><th class="num">MN collateral</th></tr></thead>
+      <tbody id="phases"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>Public API</h2><p>Live data for CoinGecko, CoinMarketCap and anyone who wants to check.</p></div></div>
+    <div class="grid grid-2" id="endpoints"></div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="container">
+  <span>© BID · <a href="https://blockidcoin.com">blockidcoin.com</a></span>
+  <span><a href="/">Explorer</a> · <a href="/guides/">Guides</a> · Powered by <a href="https://chainnomy.com">Chainnomy</a></span>
+</div></footer>
+
+<script>
+(function () {
+  var BLOCK_SECONDS = 60, PHASE_BLOCKS = 50000, LAST_POW = 1000, CAP = 500000000;
+  var COLORS = ['#33c3ff', '#3ee6a0', '#9b8cff', '#ffbf47', '#ff7ab6', '#2a7bff'];
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n, d) { return Number(n).toLocaleString('en-US', {maximumFractionDigits: d || 0}); };
+  var short = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 2).replace(/\.00$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : fmt(n); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var dateAt = function (unlock, h) {
+    if (unlock <= h) return 'Unlocked';
+    return new Date(Date.now() + (unlock - h) * BLOCK_SECONDS * 1000).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'});
+  };
+  var phaseOf = function (next) { return next <= LAST_POW ? null : Math.min(13, Math.floor((next - 1) / PHASE_BLOCKS)); };
+
+  function donut(svg, parts) {
+    var r = 80, c = 2 * Math.PI * r, off = 0, total = parts.reduce(function (s, p) { return s + p.v; }, 0) || 1;
+    var html = '<circle cx="100" cy="100" r="' + r + '" stroke="rgba(255,255,255,.06)"/>';
+    parts.forEach(function (p) {
+      var len = c * p.v / total;
+      if (len > 0) html += '<circle cx="100" cy="100" r="' + r + '" stroke="' + p.color + '" stroke-dasharray="' + Math.max(len - 1.5, 0.5) + ' ' + c + '" stroke-dashoffset="' + (-off) + '"/>';
+      off += len;
+    });
+    svg.innerHTML = html;
+  }
+  function legend(ul, parts, val) {
+    ul.innerHTML = parts.map(function (p) {
+      return '<li><span class="sw" style="background:' + p.color + '"></span><span class="name">' + esc(p.name) + '</span><span class="val">' + val(p) + '</span></li>';
+    }).join('');
+  }
+
+  // reward table: same formulas as the node (+5% total, +0.5% staker per phase; collateral 10,000 + 5,000 per phase)
+  var rows = '';
+  for (var p = 0; p <= 13; p++) {
+    var total = 10 * Math.pow(1.05, p), staker = 0.75 * Math.pow(1.005, p);
+    var from = p === 0 ? LAST_POW + 1 : p * PHASE_BLOCKS + 1, to = p === 13 ? 'cap' : fmt((p + 1) * PHASE_BLOCKS);
+    rows += '<tr data-p="' + p + '"><td><b>' + p + '</b> <span class="badge ok now" hidden>Now</span></td><td>' + fmt(from) + ' – ' + to + '</td><td class="num">' + total.toFixed(4) +
+      '</td><td class="num">' + staker.toFixed(4) + '</td><td class="num">' + (total - staker).toFixed(4) + '</td><td class="num">' + fmt(10000 + 5000 * p) + ' BID</td></tr>';
+  }
+  $('phases').innerHTML = rows;
+
+  // API list with copy buttons
+  var base = location.origin;
+  $('endpoints').innerHTML = [
+    ['/api/supply/circulating', 'Circulating supply (plain number)'], ['/api/supply/total', 'Total supply (plain number)'],
+    ['/api/supply/max', 'Max supply (plain number)'], ['/api/supply/locked', 'Locked premine (plain number)'],
+    ['/api/allocations', 'Premine allocations (JSON)'], ['/api/vesting', 'Every vesting output (JSON)']
+  ].map(function (e) {
+    return '<div class="endpoint"><div style="flex:1;min-width:0"><code>' + base + e[0] + '</code><div class="desc">' + e[1] +
+      '</div></div><a class="copy" href="' + e[0] + '" target="_blank" rel="noopener">Open</a><button class="copy" data-copy="' + base + e[0] + '">Copy</button></div>';
+  }).join('');
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-copy]'); if (!b) return;
+    navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () {
+      b.textContent = 'Copied'; b.classList.add('done');
+      setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
+    });
+  });
+
+  function load() {
+    fetch('/api/supply', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (d) {
+      var h = d.height, max = d.maxsupply || CAP, ph = phaseOf(h + 1);
+      $('height').textContent = fmt(h);
+      $('updated').textContent = h === 0 ? 'Network starting' : (ph === null ? 'PoW phase' : 'Phase ' + ph);
+      $('pulse').className = 'pulse';
+      $('circ').innerHTML = fmt(d.circulatingsupply) + '<small>BID</small>';
+      $('total').innerHTML = fmt(d.totalsupply) + '<small>BID</small>';
+      $('locked').innerHTML = fmt(d.lockedvesting) + '<small>BID</small>';
+      $('max').innerHTML = fmt(max) + '<small>BID</small>';
+
+      var notIssued = Math.max(max - d.totalsupply, 0);
+      var sp = [
+        {name: 'Circulating', v: d.circulatingsupply, color: '#3ee6a0'},
+        {name: 'Locked premine', v: d.lockedvesting, color: '#ffbf47'},
+        {name: 'Not issued yet', v: notIssued, color: 'rgba(148,170,220,.18)'}
+      ];
+      donut($('donutSupply'), sp);
+      legend($('legendSupply'), sp, function (p) { return short(p.v) + ' <span class="muted small">' + (100 * p.v / max).toFixed(p.v / max < .01 ? 3 : 1) + '%</span>'; });
+      $('pIssued').textContent = (100 * d.totalsupply / max).toFixed(d.totalsupply / max < .01 ? 3 : 2) + '%';
+
+      var all = d.allocations || [], premine = all.reduce(function (s, a) { return s + a.total; }, 0) || 5000000;
+      var ap = all.map(function (a, i) { return {name: a.name, v: a.total, color: COLORS[i % COLORS.length]}; });
+      donut($('donutAlloc'), ap);
+      legend($('legendAlloc'), ap, function (p) { return Math.round(100 * p.v / premine) + '%'; });
+
+      $('txid').innerHTML = d.premine_txid ? 'Premine tx <a href="/tx/' + esc(d.premine_txid) + '">' + esc(d.premine_txid.slice(0, 12)) + '…</a>' : 'Premine transaction after block 1';
+      Array.prototype.forEach.call(document.querySelectorAll('#phases tr'), function (tr) {
+        var now = +tr.dataset.p === ph; tr.classList.toggle('current', now); tr.querySelector('.now').hidden = !now;
+      });
+
+      $('alloc').innerHTML = all.map(function (a, i) {
+        var pct = a.total ? 100 * a.unlocked / a.total : 0;
+        var next = a.locked > 0 ? '<b>' + fmt(a.nextunlockamount) + '</b> <span class="muted small">· block ' + fmt(a.nextunlockheight) + ' · ' + dateAt(a.nextunlockheight, h) + '</span>'
+                                : '<span class="badge ok">Fully unlocked</span>';
+        return '<tr><td><span class="alloc-name"><span class="sw" style="background:' + COLORS[i % COLORS.length] + '"></span>' + esc(a.name) +
+          ' <span class="muted small" style="font-weight:500">' + Math.round(100 * a.total / premine) + '%</span></span></td>' +
+          '<td class="num">' + fmt(a.total) + '</td>' +
+          '<td class="cell-progress"><span class="small">' + fmt(a.unlocked) + ' <span class="muted">(' + pct.toFixed(0) + '%)</span></span>' +
+          '<div class="progress"><span style="width:' + pct + '%;background:' + COLORS[i % COLORS.length] + '"></span></div></td>' +
+          '<td class="num">' + fmt(a.locked) + '</td><td>' + next + '</td>' +
+          '<td><a class="addr" href="/address/' + esc(a.address) + '" title="' + esc(a.address) + '">' + esc(a.address.slice(0, 8)) + '…' + esc(a.address.slice(-6)) + '</a></td></tr>';
+      }).join('') || '<tr><td colspan="6" class="muted">No data yet.</td></tr>';
+
+      $('vesting').innerHTML = (d.vesting || []).map(function (v) {
+        var out = v.txid ? '<a class="addr" href="/tx/' + esc(v.txid) + '">' + esc(v.txid.slice(0, 10)) + '…:' + v.vout + '</a>' : '<span class="muted small">after block 1</span>';
+        return '<tr><td>' + esc(v.label) + '</td><td class="num">' + fmt(v.amount) + '</td><td class="num">' + fmt(v.unlockheight) + '</td><td>' + dateAt(v.unlockheight, h) +
+          '</td><td><span class="badge ' + (v.locked ? 'lock">Locked' : 'ok">Unlocked') + '</span></td><td>' + out + '</td></tr>';
+      }).join('');
+    }).catch(function () { $('updated').textContent = 'Reconnecting…'; $('pulse').className = 'pulse off'; });
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
