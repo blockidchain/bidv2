@@ -34,7 +34,7 @@
 
 ## Staking
 - **Minimum 1,000 BID per stake input** (consensus + wallet). Stake age 2 hours, depth 100.
-- Stake split defaults: threshold 2,000, minimum split 1,100.
+- Stake split: off by default (client, 2026-12-29); `setstakesplitthreshold` (min 1,100) turns it on.
 - Cold staking (P2CS) as in PIVX.
 
 ## Sporks

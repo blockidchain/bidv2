@@ -234,7 +234,7 @@ private:
 
 public:
 
-    static const CAmount DEFAULT_STAKE_SPLIT_THRESHOLD = 2000 * COIN;
+    static const CAmount DEFAULT_STAKE_SPLIT_THRESHOLD = 0; // BID: no stake splitting by default (client); setstakesplitthreshold to turn it on
 
     //! Generates hd wallet //
     bool SetupSPKM();

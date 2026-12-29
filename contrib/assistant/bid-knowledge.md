@@ -28,7 +28,7 @@
 - Requirements: wallet fully synced, connected to peers, wallet unlocked (at least "for staking only"), `staking=1` (default on), stakeable outputs of 1,000+ BID that are mature.
 - How to start: Settings/top bar → unlock the wallet "for staking only" with the passphrase. The top bar shows the staking status.
 - Small outputs: send coins to yourself (one of your own addresses) in one amount of 1,000+ BID to make a stakeable output.
-- Stake split: outputs above 2,000 BID are split when they stake (threshold 2,000, minimum split 1,100). Change with `setstakesplitthreshold`.
+- Stake split: OFF by default (a staked output stays one output). To turn it on: `setstakesplitthreshold <amount>` (minimum 1,100); `setstakesplitthreshold 0` turns it off again.
 - Cold staking (P2CS) is supported: delegate coins to a staker while keeping them in your own wallet (Cold Staking page, enable in Settings).
 - Check with the console command `getstakingstatus` (fields: staking_status, walletunlocked, haveconnections, mnsync, stakeablecoins, stakingbalance).
 - Staking rewards are random: more stakeable coins = more frequent rewards. 0.75 BID per staked block in phase 0 (+ 20% of fees).

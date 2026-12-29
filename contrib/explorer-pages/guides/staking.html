@@ -61,7 +61,7 @@
       <li>Phase 0 (blocks 1001–50,000): <b>0.75 BID</b> per block you stake, plus <b>20% of the fees</b> in that block. The staker share grows 0.5% each phase. See the <a href="/transparency/">reward table</a>.</li>
       <li>Who stakes the next block is random: more stakeable coins means more frequent rewards.</li>
       <li>New rewards can be spent after 90 blocks.</li>
-      <li>Outputs above 2,000 BID are split when they stake, so you keep several stakeable outputs (change it with <code>setstakesplitthreshold</code>).</li>
+      <li>Stake splitting is off by default: a staked output stays one output. To turn it on, use <code>setstakesplitthreshold</code> (minimum 1,100 BID).</li>
     </ul>
 
     <h2 id="troubleshooting">Not staking?</h2>
