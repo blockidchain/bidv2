@@ -474,6 +474,42 @@ QPushButton[cssClass="btn-check-faq"]:checked {
     border-radius:2px;
 }
 
+/* BID: conf buttons */
+QPushButton[cssClass="btn-check-conf"] {
+    qproperty-icon: url("://ic-check-conf");
+    qproperty-iconSize: 24px 24px;
+    background-color:rgba(196, 288, 12, 1);
+    color:#FFFFFF;
+    padding-right:6px;
+    padding-left:6px;
+    border-bottom:2px solid #708cc9;
+    border-radius:2px;
+}
+
+QPushButton[cssClass="btn-check-conf"]:checked {
+    background-color:rgba(196, 288, 12, 1);
+    border-bottom:2px solid #708cc9;
+    border-radius:2px;
+}
+
+QPushButton[cssClass="btn-check-mnconf"] {
+    qproperty-icon: url("://ic-check-mnconf");
+    qproperty-iconSize: 24px 24px;
+    background-color:rgba(196, 288, 12, 1);
+    color:#FFFFFF;
+    padding-right:6px;
+    padding-left:6px;
+    border-bottom:2px solid #708cc9;
+    border-radius:2px;
+}
+
+QPushButton[cssClass="btn-check-mnconf"]:checked {
+    background-color:rgba(196, 288, 12, 1);
+    border-bottom:2px solid #708cc9;
+    border-radius:2px;
+}
+
+
 QPushButton[cssClass="btn-check-sync"] {
     qproperty-icon: url("://ic-check-sync");
     qproperty-iconSize: 24px 24px;

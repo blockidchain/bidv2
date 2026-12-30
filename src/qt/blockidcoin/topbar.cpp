@@ -91,6 +91,10 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
 
     ui->pushButtonFAQ->setButtonClassStyle("cssClass", "btn-check-faq");
     ui->pushButtonFAQ->setButtonText(tr("FAQ"));
+    ui->pushButtonWalletConf->setButtonClassStyle("cssClass", "btn-check-conf");
+    ui->pushButtonWalletConf->setButtonText(tr("Wallet Conf"));
+    ui->pushButtonMNConf->setButtonClassStyle("cssClass", "btn-check-mnconf");
+    ui->pushButtonMNConf->setButtonText(tr("Masternode Conf"));
 
     ui->pushButtonHDUpgrade->setButtonClassStyle("cssClass", "btn-check-hd-upgrade");
     ui->pushButtonHDUpgrade->setButtonText(tr("Upgrade to HD Wallet"));
@@ -108,7 +112,7 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
 
     ui->pushButtonColdStaking->setButtonClassStyle("cssClass", "btn-check-cold-staking-inactive");
     ui->pushButtonColdStaking->setButtonText(tr("Cold Staking Disabled"));
-    ui->pushButtonColdStaking->setVisible(false);
+    ui->pushButtonColdStaking->setVisible(true); // BID: cold staking toggle shown (it was hidden)
 
     ui->pushButtonSync->setButtonClassStyle("cssClass", "btn-check-sync");
     ui->pushButtonSync->setButtonText(tr(" %54 Synchronizing.."));
@@ -145,6 +149,13 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
     connect(ui->pushButtonLock, &ExpandableButton::Mouse_Pressed, this, &TopBar::onBtnLockClicked);
     connect(ui->pushButtonTheme, &ExpandableButton::Mouse_Pressed, this, &TopBar::onThemeClicked);
     connect(ui->pushButtonFAQ, &ExpandableButton::Mouse_Pressed, [this](){window->openFAQ();});
+    // BID: open blockidcoin.conf / masternode.conf straight from the top bar
+    connect(ui->pushButtonWalletConf, &ExpandableButton::Mouse_Pressed, [this](){
+        if (!GUIUtil::openConfigfile()) inform(tr("Unable to open blockidcoin.conf with the default application"));
+    });
+    connect(ui->pushButtonMNConf, &ExpandableButton::Mouse_Pressed, [this](){
+        if (!GUIUtil::openMNConfigfile()) inform(tr("Unable to open masternode.conf with the default application"));
+    });
     connect(ui->pushButtonColdStaking, &ExpandableButton::Mouse_Pressed, this, &TopBar::onColdStakingClicked);
     connect(ui->pushButtonSync, &ExpandableButton::Mouse_HoverLeave, this, &TopBar::refreshProgressBarSize);
     connect(ui->pushButtonSync, &ExpandableButton::Mouse_Hover, this, &TopBar::refreshProgressBarSize);

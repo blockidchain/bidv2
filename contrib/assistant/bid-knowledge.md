@@ -29,7 +29,8 @@
 - How to start: Settings/top bar → unlock the wallet "for staking only" with the passphrase. The top bar shows the staking status.
 - Small outputs: send coins to yourself (one of your own addresses) in one amount of 1,000+ BID to make a stakeable output.
 - Stake split: OFF by default (a staked output stays one output). To turn it on: `setstakesplitthreshold <amount>` (minimum 1,100); `setstakesplitthreshold 0` turns it off again.
-- Cold staking (P2CS) is supported: delegate coins to a staker while keeping them in your own wallet (Cold Staking page, enable in Settings).
+- Cold staking (P2CS): delegate coins to a staker (e.g. a VPS) while keeping them in your own wallet. Owner wallet: Cold Staking page in the menu (or the Cold Staking button in the top bar) → Delegate to the staker's S... address (from `getnewstakingaddress` on the VPS), 1,000+ BID. Staker: `staking=1`, `coldstaking=1`, wallet unlocked for staking, then `delegatoradd <owner G... address>`. Check with `listcoldutxos` and `getstakingstatus`.
+- Top bar buttons open blockidcoin.conf (Wallet Conf) and masternode.conf (Masternode Conf).
 - Check with the console command `getstakingstatus` (fields: staking_status, walletunlocked, haveconnections, mnsync, stakeablecoins, stakingbalance).
 - Staking rewards are random: more stakeable coins = more frequent rewards. 0.75 BID per staked block in phase 0 (+ 20% of fees).
 

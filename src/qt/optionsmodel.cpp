@@ -70,7 +70,7 @@ void OptionsModel::Init()
     fCoinControlFeatures = settings.value("fCoinControlFeatures", false).toBool();
 
     if (!settings.contains("fShowColdStakingScreen"))
-        settings.setValue("fShowColdStakingScreen", false);
+        settings.setValue("fShowColdStakingScreen", true); // BID: Cold Staking page on by default
     showColdStakingScreen = settings.value("fShowColdStakingScreen", false).toBool();
 
     if (!settings.contains("fShowMasternodesTab"))

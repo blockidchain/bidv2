@@ -387,6 +387,8 @@ RES_ICONS = \
   qt/blockidcoin/res/img/ic-close-white.png \
   qt/blockidcoin/res/img/ic-nav-settings.png \
   qt/blockidcoin/res/img/ic-nav-assistant.png \
+  qt/blockidcoin/res/img/ic-check-conf.png \
+  qt/blockidcoin/res/img/ic-check-mnconf.png \
   qt/blockidcoin/res/img/ic-nav-assistant-active.png \
   qt/blockidcoin/res/img/ic-nav-assistant-hover.png \
   qt/blockidcoin/res/img/img-empty-peers.png \

@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include "qt/blockidcoin/masternodewizarddialog.h"
+#include "chainparams.h"
 #include "qt/blockidcoin/forms/ui_masternodewizarddialog.h"
 
 #include "activemasternode.h"
@@ -68,13 +69,7 @@ MasterNodeWizardDialog::MasterNodeWizardDialog(WalletModel *model, QWidget *pare
     initCssEditLine(ui->lineEditPort);
     ui->stackedWidget->setCurrentIndex(pos);
     ui->lineEditPort->setEnabled(false);    // use default port number
-    if (walletModel->isRegTestNetwork()) {
-        ui->lineEditPort->setText("51476");
-    } else if (walletModel->isTestNetwork()) {
-        ui->lineEditPort->setText("18352");
-    } else {
-        ui->lineEditPort->setText("31472");
-    }
+    ui->lineEditPort->setText(QString::number(Params().GetDefaultPort())); // BID: 8351 mainnet, 18351 testnet
 
     // Confirm icons
     ui->stackedIcon1->addWidget(icConfirm1);

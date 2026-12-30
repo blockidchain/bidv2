@@ -178,7 +178,7 @@ public:
 				
         // spork keys
         // BID 3.0: new spork key, old keys no longer accepted (private key kept off the repo)
-        consensus.strSporkPubKey = "04d2f32c35c7af8852777d311c46d2aebdef848c09ad426eda7ab1ed9c9b441116be386f35968f9c70eb3bc6a68af9ec189b3d689b34e4b42f8e5ff954cad463af";
+        consensus.strSporkPubKey = "0444aa62db9ef7195a09a32215a31e129aec6a566ab03ad42be7ea54cea5cc23998f08931a1ec84de2300a5a55c6be4fd2e664965b60e7d195289c4e8e7d4ce3f1";
         consensus.strSporkPubKeyOld = "";
         consensus.nTime_EnforceNewSporkKey = 1610064000;
         consensus.nTime_RejectOldSporkKey = 1610060000;

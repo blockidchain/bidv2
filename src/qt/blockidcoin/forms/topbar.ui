@@ -260,6 +260,26 @@
             </widget>
            </item>
            <item>
+            <widget class="ExpandableButton" name="pushButtonWalletConf" native="true">
+             <property name="minimumSize">
+              <size>
+               <width>36</width>
+               <height>36</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="ExpandableButton" name="pushButtonMNConf" native="true">
+             <property name="minimumSize">
+              <size>
+               <width>36</width>
+               <height>36</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item>
             <widget class="ExpandableButton" name="pushButtonFAQ" native="true">
              <property name="minimumSize">
               <size>

@@ -75,6 +75,8 @@
         <file alias="ic-check-sync-off">blockidcoin/res/img/ic-check-sync-off.png</file>
         <file alias="ic-check-sync">blockidcoin/res/img/ic-check-sync.png</file>
         <file alias="ic-check-faq">blockidcoin/res/img/ic-check-faq.png</file>
+        <file alias="ic-check-conf">blockidcoin/res/img/ic-check-conf.png</file>
+        <file alias="ic-check-mnconf">blockidcoin/res/img/ic-check-mnconf.png</file>
         <file alias="ic-check-theme-dark">blockidcoin/res/img/ic-check-theme-dark.png</file>
         <file alias="ic-check-theme-light">blockidcoin/res/img/ic-check-theme-light.png</file>
         <file alias="ic-check-white">blockidcoin/res/img/ic-check-white.png</file>
