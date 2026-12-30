@@ -53,7 +53,7 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
     ui->containerTop->setProperty("cssClass", "container-top");
 #endif
 
-    std::initializer_list<QWidget*> lblTitles = {ui->labelTitle1, ui->labelTitle3, ui->labelTitle4};
+    std::initializer_list<QWidget*> lblTitles = {ui->labelTitle1, ui->labelTitle3, ui->labelTitle4, ui->labelTitleVesting};
     setCssProperty(lblTitles, "text-title-topbar");
     QFont font;
     font.setWeight(QFont::Light);
@@ -63,7 +63,8 @@ TopBar::TopBar(blockidcoinGUI* _mainWindow, QWidget *parent) :
     ui->widgetTopAmount->setVisible(false);
     setCssProperty({ui->labelAmountTopBID}, "amount-small-topbar");
     setCssProperty({ui->labelAmountBID}, "amount-topbar");
-    setCssProperty({ui->labelPendingBID, ui->labelImmatureBID}, "amount-small-topbar");
+    setCssProperty({ui->labelPendingBID, ui->labelImmatureBID, ui->labelVestingBID}, "amount-small-topbar");
+    ui->containerVesting->setVisible(false);
 
     // BID 3.0: live price under the balance. Every 5 minutes; off with -showprice=0, and off by default behind a proxy / Tor.
     if (GetBoolArg("-showprice", !(mapArgs.count("-proxy") || mapArgs.count("-onion")))) {
@@ -678,6 +679,12 @@ void TopBar::updateBalances(const CAmount& balance, const CAmount& unconfirmedBa
     ui->labelAmountBID->setText(totalBID);
     ui->labelPendingBID->setText(GUIUtil::formatBalance(unconfirmedBalance, nDisplayUnit));
     ui->labelImmatureBID->setText(GUIUtil::formatBalance(immatureBalance, nDisplayUnit));
+
+    // BID 3.0: premine vesting still locked; not in Available, shown on its own
+    const CAmount nVesting = walletModel ? walletModel->getVestingLockedBalance() : 0;
+    ui->containerVesting->setVisible(nVesting > 0);
+    ui->labelVestingBID->setText(GUIUtil::formatBalance(nVesting, nDisplayUnit));
+    ui->containerVesting->setToolTip(tr("Premine coins locked by the vesting schedule. They unlock part by part each year and can't be sent or staked before that."));
 
     lastTotalBalance = balance;
     showPrice();

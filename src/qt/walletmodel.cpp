@@ -133,6 +133,11 @@ CAmount WalletModel::getLockedBalance() const
     return wallet->GetLockedCoins();
 }
 
+CAmount WalletModel::getVestingLockedBalance() const
+{
+    return wallet->GetVestingLockedBalance();
+}
+
 bool WalletModel::haveWatchOnly() const
 {
     return fHaveWatchOnly;

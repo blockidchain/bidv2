@@ -1280,7 +1280,30 @@ CAmount CWalletTx::GetUnspentCredit(const isminefilter& filter) const
     if (filter & ISMINE_SPENDABLE_DELEGATED) {
         credit += pwallet->GetCredit(*this, ISMINE_SPENDABLE_DELEGATED, true);
     }
-    return credit;
+    // BID 3.0: premine vesting that is still locked is not part of the available balance
+    if (filter & ISMINE_SPENDABLE) {
+        credit -= GetVestingLockedCredit();
+    }
+    return std::max(CAmount(0), credit);
+}
+
+// BID 3.0: unspent premine outputs (block 1) of this wallet that the vesting schedule still locks
+CAmount CWalletTx::GetVestingLockedCredit() const
+{
+    if (pwallet == 0 || !IsCoinBase() || Params().GetConsensus().vVesting.empty())
+        return 0;
+    BlockMap::iterator mi = mapBlockIndex.find(hashBlock);
+    if (mi == mapBlockIndex.end() || !mi->second || mi->second->nHeight != 1 || !chainActive.Contains(mi->second))
+        return 0;
+
+    CAmount nLocked = 0;
+    const int nNextHeight = chainActive.Height() + 1;
+    for (unsigned int i = 0; i < vout.size(); i++) {
+        if (GetVestingUnlockHeight(1, true, i) <= nNextHeight) continue;
+        if (pwallet->IsSpent(GetHash(), i)) continue;
+        nLocked += pwallet->GetCredit(vout[i], ISMINE_SPENDABLE);
+    }
+    return nLocked;
 }
 
 CAmount CWalletTx::GetCredit(const isminefilter& filter) const
@@ -1795,6 +1818,14 @@ CAmount CWallet::GetBalance(bool fIncludeDelegated) const
             nTotal += pcoin.GetAvailableCredit();
             if (!fIncludeDelegated) nTotal -= pcoin.GetStakeDelegationCredit();
         }
+    });
+}
+
+CAmount CWallet::GetVestingLockedBalance() const
+{
+    return loopTxsBalance([](const uint256& id, const CWalletTx& pcoin, CAmount& nTotal) {
+        if (pcoin.IsTrusted() && pcoin.GetBlocksToMaturity() <= 0)
+            nTotal += pcoin.GetVestingLockedCredit();
     });
 }
 

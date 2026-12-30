@@ -151,7 +151,8 @@ bool TransactionFilterProxy::isOrphan(const int status, const int type)
 }
 
 bool TransactionFilterProxy::isStakeTx(int type) const {
-    return type == TransactionRecord::StakeMint || type == TransactionRecord::Generated || type == TransactionRecord::StakeDelegated;
+    // BID 3.0: staking chart only; "Generated" (premine, PoW mining) is not a staking reward
+    return type == TransactionRecord::StakeMint || type == TransactionRecord::StakeDelegated;
 }
 
 bool TransactionFilterProxy::isColdStake(int type) const {
