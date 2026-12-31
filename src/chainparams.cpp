@@ -402,14 +402,11 @@ public:
         consensus.nTargetSpacing = 1 * 60;
         consensus.nTimeSlotLength = 15;
         // timelock after last collateral change
-        consensus.nCollateralMaturityEnforcementHeight = 650000;
-        consensus.nCollateralMaturity = 262800; // 1 year
+        // collateral lock as on mainnet (from launch), short so tests can see it end
+        consensus.nCollateralMaturityEnforcementHeight = 0;
+        consensus.nCollateralMaturity = 200;
 
-        /* Spork Key for RegTest:
-        WIF private key: 932HEevBSujW2ud7RfB1YF91AFygbBRQj3de3LyaCRqNzKKgWXi
-        private key hex: bd4960dcbd9e7f2223f24e7164ecb6f1fe96fc3a416f5d3a830ba5720c84b8ca
-        Address: yCvUVd72w7xpimf981m114FSFbmAmne7j9
-        */
+        // Spork key for regtest: test-only key, private part kept off the repo
         consensus.strSporkPubKey = "0443001cf6251a78a0cd65dcdf6730d4839701e3f276284597e5d8b881cd6e7f7f83e21bcec6262ace88d54e1b7319160ff3e6ee319fbd5a3860f1cc9a5440e483"; // BID 3.0: regtest-only test key
         consensus.strSporkPubKeyOld = "";
         consensus.nTime_EnforceNewSporkKey = 1610068000;
