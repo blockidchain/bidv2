@@ -93,6 +93,30 @@ blockidcoin-cli getblockchaininfo
 
 Data folder: Windows `%APPDATA%\BID`, Linux `~/.blockidcoin`. Config file: `blockidcoin.conf` (Wallet.conf button on the wallet top bar).
 
+## Masternode: one-line VPS install
+
+On a fresh Ubuntu 20.04 / 22.04 / 24.04 VPS (64-bit, 1 GB RAM or more), as root:
+
+```bash
+wget -qO bid-mn-install.sh https://raw.githubusercontent.com/blockidchain/bidv2/main/contrib/masternode/bid-mn-install.sh
+sudo bash bid-mn-install.sh
+```
+
+The script downloads the latest release (checks its SHA256), creates the `bid` user, `blockidcoin.conf` (port 8351, seed nodes),
+a systemd service, a firewall rule and a masternode key. At the end it prints the line for your wallet's `masternode.conf`:
+
+```
+MN1 VPS_IP:8351 MASTERNODE_KEY COLLATERAL_TXID COLLATERAL_INDEX
+```
+
+Then in the wallet:
+1. Send **exactly** the collateral (10,000 BID in phase 0, +5,000 each phase) to a new address of your own and wait 15 confirmations.
+2. Run `getmasternodeoutputs` in Tools → Debug console for the txid and index, put them in `masternode.conf`, restart the wallet.
+3. Start the masternode on the Masternodes page.
+
+Options: `-k KEY` (use a key made in the wallet with `createmasternodekey`), `-i IP`, `--update` (update to the latest release),
+`--node` (plain node for exchanges and pools, no masternode). The collateral is locked for 1 year after it is sent.
+
 ## Build from source
 
 See [doc/build-unix.md](doc/build-unix.md) and the `depends/` system.
