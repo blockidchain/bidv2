@@ -413,26 +413,54 @@ void TopBar::loadClientModel()
 
         timerStakingIcon = new QTimer(ui->pushButtonStack);
         connect(timerStakingIcon, &QTimer::timeout, this, &TopBar::updateStakingStatus);
-        timerStakingIcon->start(50000);
+        timerStakingIcon->start(15000);
         updateStakingStatus();
     }
 }
 
 void TopBar::setStakingStatusActive(bool fActive)
 {
-    if (ui->pushButtonStack->isChecked() != fActive) {
-        ui->pushButtonStack->setButtonText(fActive ? tr("Staking active") : tr("Staking not active"));
-        ui->pushButtonStack->setChecked(fActive);
-        ui->pushButtonStack->setButtonClassStyle("cssClass", (fActive ?
+    setStakingStatus(fActive, fActive ? tr("Staking active") : tr("Staking disabled"), QString());
+}
+
+void TopBar::setStakingStatus(bool fGreen, const QString& text, const QString& tooltip)
+{
+    ui->pushButtonStack->setButtonText(text);
+    ui->pushButtonStack->setToolTip(tooltip);
+    if (ui->pushButtonStack->isChecked() != fGreen) {
+        ui->pushButtonStack->setChecked(fGreen);
+        ui->pushButtonStack->setButtonClassStyle("cssClass", (fGreen ?
                                                                 "btn-check-stack" :
                                                                 "btn-check-stack-inactive"), true);
     }
 }
+
+// BID 3.0: the old icon was green only if a kernel search happened in the last 30 s and was checked every 50 s,
+// so a wallet that was staking (or whose coins were maturing after a stake) showed "disabled".
+// Green = staking is on and the wallet can stake; the text says if it is searching now or waiting for mature coins.
 void TopBar::updateStakingStatus()
 {
-    setStakingStatusActive(walletModel &&
-                           !walletModel->isWalletLocked() &&
-                           walletModel->isStakingStatusActive());
+    if (!walletModel) return;
+    if (!walletModel->isStakingEnabled()) {
+        setStakingStatus(false, tr("Staking disabled"), tr("Staking is turned off in blockidcoin.conf (staking=0)."));
+        return;
+    }
+    if (walletModel->isWalletLocked()) {
+        setStakingStatus(false, tr("Staking disabled (wallet locked)"), tr("Unlock the wallet \"for staking only\" to stake."));
+        return;
+    }
+    if (walletModel->isStakingStatusActive()) {
+        setStakingStatus(true, tr("Staking active"), tr("The wallet is searching for blocks with its coins."));
+        return;
+    }
+    const int nCoins = walletModel->stakeableCoinsCount();
+    if (nCoins > 0) {
+        setStakingStatus(true, tr("Staking enabled"), tr("%1 coins ready to stake. Waiting for sync / peers or the next block.").arg(nCoins));
+    } else {
+        setStakingStatus(true, tr("Staking enabled (waiting for mature coins)"),
+                         tr("No coins can stake right now. Coins that just staked are Immature for 90 blocks; "
+                            "other coins need 1,000+ BID in one output and 100 confirmations."));
+    }
 
     // Taking advantage of this timer to update Tor status if needed.
     //updateTorIcon();
@@ -679,6 +707,7 @@ void TopBar::updateBalances(const CAmount& balance, const CAmount& unconfirmedBa
     ui->labelAmountBID->setText(totalBID);
     ui->labelPendingBID->setText(GUIUtil::formatBalance(unconfirmedBalance, nDisplayUnit));
     ui->labelImmatureBID->setText(GUIUtil::formatBalance(immatureBalance, nDisplayUnit));
+    ui->labelImmatureBID->setToolTip(tr("Coins that just staked (the staked coins plus the reward) and new rewards. They return to Available after 90 blocks (about 1.5 hours)."));
 
     // BID 3.0: premine vesting and 1-year collateral lock; not in Available, shown on its own
     const CAmount nVesting = walletModel ? walletModel->getVestingLockedBalance() : 0;

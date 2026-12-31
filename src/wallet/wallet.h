@@ -18,6 +18,7 @@
 #include "key.h"
 #include "keystore.h"
 #include "main.h"
+#include "timedata.h"
 #include "pairresult.h"
 #include "primitives/block.h"
 #include "primitives/transaction.h"
@@ -191,7 +192,8 @@ public:
         SetLastTime(0);
     }
     // Check whether staking status is active (last attempt earlier than 30 seconds ago)
-    bool IsActive() const { return (nTime + 30) >= GetTime(); }
+    // BID 3.0: a kernel search in the last 90 s (slots are 15 s, blocks 60 s; adjusted time as the staker uses)
+    bool IsActive() const { return (nTime + 90) >= GetAdjustedTime(); }
 };
 
 /**

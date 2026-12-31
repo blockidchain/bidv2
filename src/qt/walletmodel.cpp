@@ -77,6 +77,18 @@ bool WalletModel::isStakingStatusActive() const
     return wallet->pStakerStatus->IsActive();
 }
 
+bool WalletModel::isStakingEnabled() const
+{
+    return GetBoolArg("-staking", !Params().IsRegTestNet());
+}
+
+int WalletModel::stakeableCoinsCount() const
+{
+    std::vector<COutput> vCoins;
+    wallet->StakeableCoins(&vCoins);
+    return (int) vCoins.size();
+}
+
 bool WalletModel::isHDEnabled() const
 {
     return wallet->IsHDEnabled();

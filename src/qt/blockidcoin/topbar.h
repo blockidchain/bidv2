@@ -55,6 +55,7 @@ public Q_SLOTS:
     void setNumConnections(int count);
     void setNumBlocks(int count);
     void setStakingStatusActive(bool fActive);
+    void setStakingStatus(bool fGreen, const QString& text, const QString& tooltip);
     void updateStakingStatus();
     void updateHDState(const bool& upgraded, const QString& upgradeError);
 

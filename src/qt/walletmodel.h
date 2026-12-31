@@ -148,6 +148,8 @@ public:
     CAmount getMinColdStakingAmount() const;
     /* current staking status from the miner thread **/
     bool isStakingStatusActive() const;
+    bool isStakingEnabled() const;      // BID 3.0: staking=1 (default) in blockidcoin.conf
+    int stakeableCoinsCount() const;    // BID 3.0: outputs that can stake now (1,000+ BID, 100 deep)
 
     bool isHDEnabled() const;
     bool upgradeWallet(std::string& upgradeError);

@@ -529,16 +529,11 @@ void CheckForCoins(CWallet* pwallet, const int minutes)
 }
 
 bool IsSkippingRange(int nHeight) {
-	if ((nHeight > 1490 && nHeight < 1550) || (nHeight > 9990 && nHeight < 10050) || (nHeight > 19990 && nHeight < 20050)
-		|| (nHeight > 29990 && nHeight < 30050) || (nHeight > 39990 && nHeight < 40050) || (nHeight > 49990 && nHeight < 50050)
-		|| (nHeight > 74990 && nHeight < 75050) || (nHeight > 99990 && nHeight < 100050) || (nHeight > 124990 && nHeight < 125050)
-		|| (nHeight > 149990 && nHeight < 150050) || (nHeight > 174990 && nHeight < 175050) || (nHeight > 199990 && nHeight < 200050)
-		|| (nHeight > 249990 && nHeight < 250050) || (nHeight > 349990 && nHeight < 350050) || (nHeight > 449990 && nHeight < 450050)
-		|| (nHeight > 549990 && nHeight < 550050) || (nHeight > 649990 && nHeight < 650050) || (nHeight > 749990 && nHeight < 750050))
-		{
-		return true;
-	}
-	return false;
+	// BID 3.0: around each collateral change (every BID_PHASE_BLOCKS) the masternode list changes, so staking
+	// does not wait for the masternode sync there (the old v2 list of heights is gone).
+	if (nHeight <= 1) return false;
+	const int r = nHeight % BID_PHASE_BLOCKS;
+	return r > BID_PHASE_BLOCKS - 10 || r < BID_MN_GRACE_BLOCKS;
 }
 
 void BitcoinMiner(CWallet* pwallet, bool fProofOfStake)
