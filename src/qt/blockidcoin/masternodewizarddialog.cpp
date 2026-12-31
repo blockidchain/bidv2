@@ -8,6 +8,7 @@
 #include "qt/blockidcoin/forms/ui_masternodewizarddialog.h"
 
 #include "activemasternode.h"
+#include "main.h"
 #include "optionsmodel.h"
 #include "pairresult.h"
 #include "qt/blockidcoin/mnmodel.h"
@@ -15,6 +16,7 @@
 #include "qt/blockidcoin/qtutils.h"
 
 #include <QFile>
+#include <QLocale>
 #include <QIntValidator>
 #include <QHostAddress>
 #include <QRegularExpression>
@@ -49,6 +51,15 @@ MasterNodeWizardDialog::MasterNodeWizardDialog(WalletModel *model, QWidget *pare
     // Frame 1
     setCssProperty(ui->labelTitle1, "text-title-dialog");
     setCssProperty(ui->labelMessage1a, "text-main-grey");
+    {
+        // BID 3.0: the collateral changes by phase, so show the amount the next block accepts
+        int nHeight = 0;
+        { LOCK(cs_main); nHeight = chainActive.Height() + 1; }
+        ui->labelMessage1a->setText(tr("<p>To create a Blockidcoin Masternode you must dedicate %1 BID (however, these coins are still yours and will never leave your possession).</p>"
+                                       "<p>The collateral can't be spent for 1 year (%2 blocks) after it is sent. The amount rises each phase; see the Masternodes page.</p>")
+                                    .arg(QLocale().toString((qlonglong)GetMNCollateral(nHeight)))
+                                    .arg(QLocale().toString(Params().GetConsensus().nCollateralMaturity)));
+    }
     setCssProperty(ui->labelMessage1b, "text-main-purple");
 
     // Frame 3
@@ -322,7 +333,7 @@ bool MasterNodeWizardDialog::createMN()
     if (lineCopy.size() == 0) {
         lineCopy = "# Masternode config file\n"
                    "# Format: alias IP:port masternodeprivkey collateral_output_txid collateral_output_index\n"
-                   "# Example: mn1 127.0.0.2:31472 93HaYBVUCYjEMeeH1Y4sBGLALQZE1Yc1K64xiqgX37tGBDQL8Xg 2bcd3c84c84f87eaa86e4e56834c92927a07f9e18718810b92e0d0324456a67c 0"
+                   "# Example: mn1 127.0.0.2:8351 93HaYBVUCYjEMeeH1Y4sBGLALQZE1Yc1K64xiqgX37tGBDQL8Xg 2bcd3c84c84f87eaa86e4e56834c92927a07f9e18718810b92e0d0324456a67c 0"
                    "#";
     }
     lineCopy += "\n";

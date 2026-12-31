@@ -374,10 +374,11 @@ void ReadConfigFile(std::map<std::string, std::string>& mapSettingsRet,
         FILE* configFile = fsbridge::fopen(GetConfigFile(), "a");
         if (configFile != NULL)
         {
-            std::string strHeader = "addnode=104.156.249.165:31472\n"
-                                    "addnode=45.77.149.72:31472\n"
-                                    "addnode=140.82.62.126:31472\n"
-                                    "addnode=149.28.37.28:31472\n";
+            // BID 3.0 seed nodes (the old 2.x nodes on port 31472 are another network and drop the connection)
+            std::string strHeader = "addnode=104.238.176.248:8351\n"
+                                    "addnode=155.138.149.22:8351\n"
+                                    "addnode=199.247.1.227:8351\n"
+                                    "addnode=104.156.233.29:8351\n";
             fwrite(strHeader.c_str(), std::strlen(strHeader.c_str()), 1, configFile);
             fclose(configFile);
             streamConfig.open(GetConfigFile());

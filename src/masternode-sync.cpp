@@ -264,7 +264,9 @@ void CMasternodeSync::Process()
         /*
             Resync if we lose all masternodes from sleep/wake or failure to sync originally
         */
-        if (mnodeman.CountEnabled() == 0) {
+        // BID 3.0: only when masternodes were known; with none on the network yet (launch) stay synced,
+        // otherwise the sync resets forever and the first masternode can never be started
+        if (mnodeman.CountEnabled() == 0 && mnodeman.size() > 0) {
             Reset();
         } else
             return;

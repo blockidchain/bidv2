@@ -182,7 +182,7 @@ UniValue addnode(const UniValue& params, bool fHelp)
             "2. \"command\"  (string, required) 'add' to add a node to the list, 'remove' to remove a node from the list, 'onetry' to try a connection to the node once\n"
 
             "\nExamples:\n" +
-            HelpExampleCli("addnode", "\"192.168.0.6:31472\" \"onetry\"") + HelpExampleRpc("addnode", "\"192.168.0.6:31472\", \"onetry\""));
+            HelpExampleCli("addnode", "\"192.168.0.6:8351\" \"onetry\"") + HelpExampleRpc("addnode", "\"192.168.0.6:8351\", \"onetry\""));
 
     std::string strNode = params[0].get_str();
 
@@ -254,7 +254,7 @@ UniValue getaddednodeinfo(const UniValue& params, bool fHelp)
             "    \"connected\" : true|false,          (boolean) If connected\n"
             "    \"addresses\" : [                    (list of objects) Only when connected = true\n"
             "       {\n"
-            "         \"address\" : \"192.168.0.201:31472\",  (string) The blockidcoin server IP and port we're connected to\n"
+            "         \"address\" : \"192.168.0.201:8351\",  (string) The blockidcoin server IP and port we're connected to\n"
             "         \"connected\" : \"outbound\"           (string) connection, inbound or outbound\n"
             "       }\n"
             "     ]\n"

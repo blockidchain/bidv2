@@ -557,9 +557,10 @@ bool CMasternodeBroadcast::CheckAndUpdate(int& nDos)
         return error("%s : Got bad Masternode address signature", __func__);
     }
 
+    // BID 3.0: mainnet masternodes must use the mainnet P2P port (8351), other networks must not
     if (Params().NetworkID() == CBaseChainParams::MAIN) {
-        if (addr.GetPort() != 31472) return false;
-    } else if (addr.GetPort() == 31472)
+        if (addr.GetPort() != Params().GetDefaultPort()) return false;
+    } else if (addr.GetPort() == 8351) // mainnet port
         return false;
 
     //search existing Masternode list, this is where we update existing Masternodes with new mnb broadcasts
