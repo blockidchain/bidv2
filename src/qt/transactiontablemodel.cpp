@@ -480,14 +480,15 @@ QString TransactionTableModel::formatTxToAddress(const TransactionRecord* wtx, b
         return lookupAddress(wtx->address, tooltip);
     case TransactionRecord::SendToOther:
         return QString::fromStdString(wtx->address) + watchAddress;
+    case TransactionRecord::SendToSelf:
+        return lookupAddress(wtx->address, tooltip); // BID 3.0: show the own address it went to
     case TransactionRecord::P2CSDelegation:
     case TransactionRecord::P2CSDelegationSent:
     case TransactionRecord::P2CSDelegationSentOwner:
     case TransactionRecord::P2CSUnlockOwner:
     case TransactionRecord::P2CSUnlockStaker:
     case TransactionRecord::StakeDelegated:
-    case TransactionRecord::StakeHot:
-    case TransactionRecord::SendToSelf: {
+    case TransactionRecord::StakeHot: {
         QString label = walletModel->getAddressTableModel()->labelForAddress(QString::fromStdString(wtx->address));
         return label.isEmpty() ? "" : label;
     }
@@ -521,9 +522,17 @@ QVariant TransactionTableModel::addressColor(const TransactionRecord* wtx) const
     }
 }
 
+// BID 3.0: amount shown for a transaction. A payment to yourself shows the amount moved
+// (the net change of the balance is only the fee, which made those transactions look empty).
+static CAmount shownAmount(const TransactionRecord* rec)
+{
+    if (rec->type == TransactionRecord::SendToSelf) return rec->credit;
+    return rec->credit + rec->debit;
+}
+
 QString TransactionTableModel::formatTxAmount(const TransactionRecord* wtx, bool showUnconfirmed, BitcoinUnits::SeparatorStyle separators) const
 {
-    QString str = BitcoinUnits::format(walletModel->getOptionsModel()->getDisplayUnit(), wtx->credit + wtx->debit, false, separators);
+    QString str = BitcoinUnits::format(walletModel->getOptionsModel()->getDisplayUnit(), shownAmount(wtx), false, separators);
     if (showUnconfirmed) {
         if (!wtx->status.countsForBalance) {
             str = QString("[") + str + QString("]");
@@ -628,7 +637,7 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
         case ToAddress:
             return formatTxToAddress(rec, true);
         case Amount:
-            return qint64(rec->credit + rec->debit);
+            return qint64(shownAmount(rec));
         }
         break;
     case Qt::ToolTipRole:
@@ -678,7 +687,7 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
     case LabelRole:
         return walletModel->getAddressTableModel()->labelForAddress(QString::fromStdString(rec->address));
     case AmountRole:
-        return qint64(rec->credit + rec->debit);
+        return qint64(shownAmount(rec));
     case TxIDRole:
         return rec->getTxID();
     case TxHashRole:

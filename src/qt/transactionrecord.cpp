@@ -144,9 +144,13 @@ QList<TransactionRecord> TransactionRecord::decomposeTransaction(const CWallet* 
             sub.type = TransactionRecord::SendToSelf;
             sub.address = "";
 
-            // Label for payment to self
+            // BID 3.0: show the address the coins were sent to (first own output that is not change)
             CTxDestination address;
-            if (ExtractDestination(wtx.vout[0].scriptPubKey, address)) {
+            int nAddrOut = 0;
+            for (unsigned int nOut = 0; nOut < wtx.vout.size(); nOut++) {
+                if (!wallet->IsChange(wtx.vout[nOut])) { nAddrOut = nOut; break; }
+            }
+            if (ExtractDestination(wtx.vout[nAddrOut].scriptPubKey, address)) {
                 sub.address = EncodeDestination(address);
             }
 
@@ -154,6 +158,12 @@ QList<TransactionRecord> TransactionRecord::decomposeTransaction(const CWallet* 
 
             sub.debit = -(nDebit - nChange);
             sub.credit = nCredit - nChange;
+            if (sub.credit <= 0) {
+                // every output looks like change (address not in the address book): show the whole amount moved
+                sub.debit = -nDebit;
+                sub.credit = nCredit;
+            }
+            // The list shows sub.credit for a payment to yourself (the amount moved); the fee is credit + debit.
             parts.append(sub);
             parts.last().involvesWatchAddress = involvesWatchAddress; // maybe pass to TransactionRecord as constructor argument
         } else if (fAllFromMe) {

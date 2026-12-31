@@ -680,11 +680,11 @@ void TopBar::updateBalances(const CAmount& balance, const CAmount& unconfirmedBa
     ui->labelPendingBID->setText(GUIUtil::formatBalance(unconfirmedBalance, nDisplayUnit));
     ui->labelImmatureBID->setText(GUIUtil::formatBalance(immatureBalance, nDisplayUnit));
 
-    // BID 3.0: premine vesting still locked; not in Available, shown on its own
+    // BID 3.0: premine vesting and 1-year collateral lock; not in Available, shown on its own
     const CAmount nVesting = walletModel ? walletModel->getVestingLockedBalance() : 0;
     ui->containerVesting->setVisible(nVesting > 0);
     ui->labelVestingBID->setText(GUIUtil::formatBalance(nVesting, nDisplayUnit));
-    ui->containerVesting->setToolTip(tr("Premine coins locked by the vesting schedule. They unlock part by part each year and can't be sent or staked before that."));
+    ui->containerVesting->setToolTip(tr("Coins you own that can't be sent or staked yet: premine locked by the vesting schedule, and outputs of exactly the masternode collateral amount (locked for 1 year). They are not in Available and not in coin control."));
 
     lastTotalBalance = balance;
     showPrice();

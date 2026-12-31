@@ -443,7 +443,7 @@
                   <item>
                    <widget class="QLabel" name="labelTitleVesting">
                     <property name="text">
-                     <string>Locked (vesting)</string>
+                     <string>Locked</string>
                     </property>
                    </widget>
                   </item>

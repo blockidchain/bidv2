@@ -1290,17 +1290,33 @@ CAmount CWalletTx::GetUnspentCredit(const isminefilter& filter) const
 // BID 3.0: unspent premine outputs (block 1) of this wallet that the vesting schedule still locks
 CAmount CWalletTx::GetVestingLockedCredit() const
 {
-    if (pwallet == 0 || !IsCoinBase() || Params().GetConsensus().vVesting.empty())
-        return 0;
-    BlockMap::iterator mi = mapBlockIndex.find(hashBlock);
-    if (mi == mapBlockIndex.end() || !mi->second || mi->second->nHeight != 1 || !chainActive.Contains(mi->second))
+    if (pwallet == 0)
         return 0;
 
-    CAmount nLocked = 0;
+    // premine (block 1) outputs still locked by the vesting schedule
+    bool fPremine = false;
+    if (IsCoinBase() && !Params().GetConsensus().vVesting.empty()) {
+        BlockMap::iterator mi = mapBlockIndex.find(hashBlock);
+        fPremine = mi != mapBlockIndex.end() && mi->second && mi->second->nHeight == 1 && chainActive.Contains(mi->second);
+    }
+
+    // BID 3.0: outputs of the masternode collateral amount are held for nCollateralMaturity blocks
+    // (same rule as AvailableCoins). They are not spendable, so they must not be in Available either,
+    // or Available and coin control show different totals.
+    const Consensus::Params& consensus = Params().GetConsensus();
     const int nNextHeight = chainActive.Height() + 1;
+    const bool fCollateralRule = chainActive.Height() > consensus.nCollateralMaturityEnforcementHeight;
+    const int nDepth = fCollateralRule ? GetDepthInMainChain(false) : 0;
+
+    CAmount nLocked = 0;
     for (unsigned int i = 0; i < vout.size(); i++) {
-        if (GetVestingUnlockHeight(1, true, i) <= nNextHeight) continue;
+        const bool fVesting = fPremine && GetVestingUnlockHeight(1, true, i) > nNextHeight;
+        const bool fCollateral = fCollateralRule && nDepth < consensus.nCollateralMaturity
+                                 && IsMNCollateralAccepted(vout[i].nValue, nNextHeight);
+        if (!fVesting && !fCollateral) continue;
         if (pwallet->IsSpent(GetHash(), i)) continue;
+        if (pwallet->IsLockedCoin(GetHash(), i)) continue; // already shown as locked coins
+        if (fMasterNode && IsMNCollateralAccepted(vout[i].nValue, nNextHeight)) continue; // masternode: already counted as locked
         nLocked += pwallet->GetCredit(vout[i], ISMINE_SPENDABLE);
     }
     return nLocked;
