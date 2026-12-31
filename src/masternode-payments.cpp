@@ -392,8 +392,8 @@ void CMasternodePayments::ProcessMessageMasternodePayments(CNode* pfrom, std::st
 
         if (Params().NetworkID() == CBaseChainParams::MAIN) {
             if (pfrom->HasFulfilledRequest(NetMsgType::GETMNWINNERS)) {
-                LogPrintf("CMasternodePayments::ProcessMessageMasternodePayments() : mnget - peer already asked me for the list\n");
-                Misbehaving(pfrom->GetId(), 20);
+                // BID 3.0: ignore repeated requests, don't ban (banning cut the stakers off and halted the chain)
+                LogPrint(BCLog::MASTERNODE, "CMasternodePayments::ProcessMessageMasternodePayments() : mnget - peer already asked me for the list\n");
                 return;
             }
         }

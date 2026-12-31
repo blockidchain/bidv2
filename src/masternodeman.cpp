@@ -777,8 +777,8 @@ void CMasternodeMan::ProcessMessage(CNode* pfrom, std::string& strCommand, CData
                 if (i != mAskedUsForMasternodeList.end()) {
                     int64_t t = (*i).second;
                     if (GetTime() < t) {
-                        LogPrintf("CMasternodeMan::ProcessMessage() : dseg - peer already asked me for the list\n");
-                        Misbehaving(pfrom->GetId(), 34);
+                        // BID 3.0: ignore repeated requests, don't ban
+                        LogPrint(BCLog::MASTERNODE, "CMasternodeMan::ProcessMessage() : dseg - peer already asked me for the list\n");
                         return;
                     }
                 }

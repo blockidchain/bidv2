@@ -264,12 +264,10 @@ void CMasternodeSync::Process()
         /*
             Resync if we lose all masternodes from sleep/wake or failure to sync originally
         */
-        // BID 3.0: only when masternodes were known; with none on the network yet (launch) stay synced,
-        // otherwise the sync resets forever and the first masternode can never be started
-        if (mnodeman.CountEnabled() == 0 && mnodeman.size() > 0) {
-            Reset();
-        } else
-            return;
+        // BID 3.0: never reset because no masternode is ENABLED. New masternodes need a while to become
+        // ENABLED; the reset re-asked every peer for the lists, peers banned us for it, and staking (which waits
+        // for this sync) stopped the chain. The lists keep updating while synced.
+        return;
     }
 
     //try syncing again
@@ -334,15 +332,9 @@ void CMasternodeSync::Process()
                 // timeout
                 if (lastMasternodeList == 0 &&
                     (RequestedMasternodeAttempt >= MASTERNODE_SYNC_THRESHOLD * 3 || GetTime() - nAssetSyncStarted > MASTERNODE_SYNC_TIMEOUT * 5)) {
-                    if (sporkManager.IsSporkActive(SPORK_8_MASTERNODE_PAYMENT_ENFORCEMENT)) {
-                        LogPrintf("CMasternodeSync::Process - ERROR - Sync has failed on %s, will retry later\n", "MASTERNODE_SYNC_LIST");
-                        RequestedMasternodeAssets = MASTERNODE_SYNC_FAILED;
-                        RequestedMasternodeAttempt = 0;
-                        lastFailure = GetTime();
-                        nCountFailures++;
-                    } else {
-                        GetNextAsset();
-                    }
+                    // BID 3.0: an empty list is normal on a young network: move on instead of failing and retrying
+                    LogPrintf("CMasternodeSync::Process - no %s received, continuing\n", "MASTERNODE_SYNC_LIST");
+                    GetNextAsset();
                     return;
                 }
 
@@ -365,15 +357,9 @@ void CMasternodeSync::Process()
                 // timeout
                 if (lastMasternodeWinner == 0 &&
                     (RequestedMasternodeAttempt >= MASTERNODE_SYNC_THRESHOLD * 3 || GetTime() - nAssetSyncStarted > MASTERNODE_SYNC_TIMEOUT * 5)) {
-                    if (sporkManager.IsSporkActive(SPORK_8_MASTERNODE_PAYMENT_ENFORCEMENT)) {
-                        LogPrintf("CMasternodeSync::Process - ERROR - Sync has failed on %s, will retry later\n", "MASTERNODE_SYNC_MNW");
-                        RequestedMasternodeAssets = MASTERNODE_SYNC_FAILED;
-                        RequestedMasternodeAttempt = 0;
-                        lastFailure = GetTime();
-                        nCountFailures++;
-                    } else {
-                        GetNextAsset();
-                    }
+                    // BID 3.0: no winners yet (no ENABLED masternode) is normal: move on
+                    LogPrintf("CMasternodeSync::Process - no %s received, continuing\n", "MASTERNODE_SYNC_MNW");
+                    GetNextAsset();
                     return;
                 }
 
