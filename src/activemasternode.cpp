@@ -393,8 +393,10 @@ std::vector<COutput> CActiveMasternode::SelectCoinsMasternode()
         }
     }
 
-    // Retrieve all possible outputs
-    pwalletMain->AvailableCoins(&vCoins);
+    // Retrieve all possible outputs.
+    // BID 3.0: ONLY_10000 also returns collateral that the 1-year collateral lock keeps out of the
+    // normal coin list (ALL_COINS skips it, so no masternode could start during the lock).
+    pwalletMain->AvailableCoins(&vCoins, nullptr, false, false, ONLY_10000);
 
     // Lock MN coins from masternode.conf back if they where temporary unlocked
     if (!confLockedCoins.empty()) {
